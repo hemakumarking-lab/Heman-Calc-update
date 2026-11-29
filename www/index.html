@@ -507,10 +507,16 @@ const vCap=()=>window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plug
 let _cT=0;function capSet(t){const c=$('cap');if(!c)return;c.classList.add('show');$('capt').textContent=t||'Listening\u2026';clearTimeout(_cT);if(t)_cT=setTimeout(()=>{if(vOn)$('capt').textContent='Listening\u2026'},3000)}
 function capHide(){clearTimeout(_cT);const c=$('cap');if(c)c.classList.remove('show')}
 function vBtn(on){const b=document.querySelector('[data-act="mic"]');if(b)b.classList.toggle('rec',on);if(on)capSet('');else capHide()}
-let vLastStart=0;
-async function vKick(force){if(!vOn||vBusy)return;const CP=vCap();if(!CP)return;if(force!==true&&Date.now()-vLastStart<1500)return;vBusy=true;
- try{let l=false;try{const st=await CP.isListening();l=!!(st&&st.listening)}catch(e){}
-  if(vOn&&!l){vNew=true;vLastStart=Date.now();await Promise.race([CP.start(vOpts),new Promise(r=>setTimeout(r,2000))])}}catch(e){}
+let vLastStart=0,vBusyAt=0;
+function vStartRetry(CP,n){vLastStart=Date.now();try{CP.start(vOpts).catch(()=>{if(vOn&&n<14)setTimeout(()=>{if(vOn)vStartRetry(CP,n+1)},130)})}catch(e){}}
+async function vKick(force){
+ if(!vOn)return;const CP=vCap();if(!CP)return;const now=Date.now();
+ if(force!==true&&(now-vLastStart<1200||now-vAt<1500))return;
+ if(vBusy&&now-vBusyAt<800)return;
+ vBusy=true;vBusyAt=now;
+ try{let l=false;
+  if(force!==true){try{const st=await CP.isListening();l=!!(st&&st.listening)}catch(e){}}
+  if(vOn&&!l){vNew=true;vStartRetry(CP,0)}}catch(e){}
  vBusy=false}
 async function voiceStop(msg){const CP=vCap();vOn=false;clearInterval(vTimer);vBtn(false);vLast='';vBase=null;try{if(vRc){vRc.stop();vRc=null}}catch(e){}try{if(CP){await CP.stop();await CP.removeAllListeners()}}catch(e){}if(msg)toast(msg)}
 async function voice(){
@@ -527,9 +533,9 @@ async function voice(){
     if(vNew||vBase===null){vBase=expr;vBF=fresh;vNew=false;vLast='';vFinalDone=''}
     if(vLast&&nm!==nz(vLast)&&nz(vLast).startsWith(nm))return;
     vTxt=nm;vAt=now;vLast=m;vAlts=d.matches;applyVoice(m,true);capSet(m)});
-   await CP.addListener('listeningState',d=>{if(!d)return;if(d.status==='started')vNew=true;if(d.status==='stopped'){if(vLast&&vLast!==vFinalDone){const t=pickBest([vLast,...vAlts.filter(x=>x!==vLast)]);vFinalDone=vLast;applyVoice(t)}if(vOn)setTimeout(()=>vKick(true),120)}});
+   await CP.addListener('listeningState',d=>{if(!d)return;if(d.status==='started')vNew=true;if(d.status==='stopped'){if(vLast&&vLast!==vFinalDone){const t=pickBest([vLast,...vAlts.filter(x=>x!==vLast)]);vFinalDone=vLast;applyVoice(t)}if(vOn)setTimeout(()=>vKick(true),30)}});
    vOn=true;vNew=true;vTxt='';vBusy=false;vBtn(true);toast('Listening\u2026 tap the mic again to stop',2500);
-   clearInterval(vTimer);vTimer=setInterval(vKick,600);vKick(true)
+   clearInterval(vTimer);vTimer=setInterval(vKick,500);vKick(true)
   }else{
    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
    if(!SR){const nat=window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform();toast(nat?'Voice plug-in missing. Update package.json and android.yml in GitHub, then rebuild.':'Voice input is not supported in this browser',5000);return}

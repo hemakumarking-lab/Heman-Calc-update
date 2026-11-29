@@ -64,21 +64,109 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .h b{white-space:nowrap}
 #toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:8px 16px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
 #toast.show{opacity:1}
-#tour{position:fixed;inset:0;z-index:30;background:var(--bg);color:var(--fg);display:none;flex-direction:column;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 min(env(safe-area-inset-bottom,0px),12px)}
+#tour{position:fixed;inset:0;z-index:30;display:none;flex-direction:column;box-sizing:border-box;color:#fff;font-family:Poppins,system-ui,sans-serif;background:radial-gradient(900px 520px at 50% -8%,#24508f 0%,#0d1730 52%,#070b16 100%);padding:env(safe-area-inset-top,0px) 0 min(env(safe-area-inset-bottom,0px),12px)}
 #tour.show{display:flex}
-#tour .tt{flex:none;display:flex;justify-content:flex-end;padding:8px 12px}
-#tour .tt button{background:none;border:0;color:#0277bd;font:600 16px Poppins,system-ui,sans-serif;padding:10px 14px;cursor:pointer;border-radius:10px}
-#tour .tb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 28px;overflow:auto}
-#tour .ti{font-size:76px;line-height:1;margin-bottom:18px}
-#tour h2{margin:0 0 12px;font:600 24px Poppins,system-ui,sans-serif}
-#tour p{margin:0;font-size:16px;line-height:1.55;color:var(--sub);max-width:420px}
+#tour .tt{flex:none;display:flex;justify-content:space-between;align-items:center;padding:12px 16px 0}
+#tour .tt span{font:600 12px Poppins,system-ui,sans-serif;letter-spacing:.24em;color:#ffd54f}
+#tour .tt button{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;font:500 14px Poppins,system-ui,sans-serif;padding:8px 18px;border-radius:20px;cursor:pointer}
+#tour .tb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 22px;overflow:auto;animation:tin .4s ease both}
+@keyframes tin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+#tour .stg{width:min(100%,360px);height:250px;flex:none;border-radius:26px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);box-shadow:0 18px 40px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);position:relative;overflow:hidden;margin-bottom:22px;display:flex;align-items:center;justify-content:center}
+#tour h2{margin:0 0 8px;font:600 24px Poppins,system-ui,sans-serif}
+#tour p{margin:0;font-size:15px;line-height:1.55;color:rgba(255,255,255,.75);max-width:380px}
 #tour .tf{flex:none;display:flex;align-items:center;justify-content:space-between;padding:12px 18px 18px}
-#tour .tf button{border:0;font:600 16px Poppins,system-ui,sans-serif;padding:12px 22px;border-radius:12px;cursor:pointer;min-width:84px}
-#tour .tn{background:#0277bd;color:#fff}
-#tour .tp{background:none;color:#0277bd}
+#tour .tf button{border:0;font:600 16px Poppins,system-ui,sans-serif;padding:12px 22px;border-radius:14px;cursor:pointer;min-width:92px}
+#tour .tn{background:linear-gradient(160deg,#ffd54f,#ffb300);color:#1b1b1b;box-shadow:0 8px 20px rgba(255,179,0,.35)}
+#tour .tp{background:rgba(255,255,255,.1);color:#fff}
 #tour .td{display:flex;gap:7px}
-#tour .td i{width:8px;height:8px;border-radius:50%;background:var(--line)}
-#tour .td i.on{background:#0277bd;width:20px;border-radius:4px}
+#tour .td i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.28);transition:all .25s}
+#tour .td i.on{background:#ffd54f;width:22px;border-radius:4px}
+#tour .mm{width:88%;color:#fff}
+#tour .a{font:600 40px Poppins,system-ui,sans-serif;text-align:right;height:52px;transition:transform .2s,color .2s}
+#tour .a.fl{color:#ffd54f;transform:scale(1.1)}
+#tour .rw{margin:2px 0 8px}
+#tour .r{display:flex;justify-content:space-between;font-size:13px;color:rgba(255,255,255,.78);padding:3px 2px;opacity:0;transform:translateY(5px);transition:opacity .3s,transform .3s}
+#tour .r.on{opacity:1;transform:none}
+#tour .r.t{font-weight:600;font-size:16px;color:#fff;border-top:1px solid rgba(255,255,255,.18);margin-top:3px;padding-top:6px}
+#tour .c{display:flex;gap:8px}
+#tour .c b{flex:1;text-align:center;padding:9px 0;border-radius:12px;font:600 14px Poppins,system-ui,sans-serif;color:#ff8a80;border:1px solid rgba(255,138,128,.5);background:rgba(255,82,82,.12);transition:transform .15s,background .15s}
+#tour .c b.on{background:linear-gradient(160deg,#ef5350,#c62828);color:#fff;transform:scale(1.07)}
+#tour .kr{display:flex;gap:7px;margin-top:6px}
+#tour .kr b{flex:1;text-align:center;padding:12px 0;border-radius:12px;background:rgba(255,255,255,.1);font:500 18px Outfit,Poppins,sans-serif;color:#ffb74d;transition:transform .15s}
+#tour .kr b.g{color:#fff;background:linear-gradient(160deg,#66bb6a,#2e7d32)}
+#tour .kr b.hold{transform:scale(.93);animation:hd 1s linear infinite}
+#tour .kr b.tap{transform:scale(.9)}
+@keyframes hd{from{box-shadow:0 0 0 0 rgba(255,255,255,.7)}to{box-shadow:0 0 0 12px rgba(255,255,255,0)}}
+#tour .tip{margin-top:12px;text-align:center;font-size:13px;color:rgba(255,255,255,.85);opacity:0;transition:opacity .3s}
+#tour .tip.on{opacity:1}
+#tour .tip u{text-decoration:none;color:#ffd54f;font-weight:600}
+#tour .vo{display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:10px}
+#tour .orb{position:relative;width:64px;height:64px;border-radius:50%;background:linear-gradient(160deg,#42a5f5,#1565c0);display:flex;align-items:center;justify-content:center;font-size:28px}
+#tour .orb i{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(66,165,245,.7);animation:ring 1.6s ease-out infinite}
+#tour .orb i+i{animation-delay:.8s}
+@keyframes ring{from{transform:scale(1);opacity:.9}to{transform:scale(1.9);opacity:0}}
+#tour .wv{display:flex;align-items:center;gap:5px;height:44px}
+#tour .wv i{width:5px;border-radius:3px;background:#ffd54f;height:10px;animation:wvv .9s ease-in-out infinite}
+#tour .wv i:nth-child(2){animation-delay:.12s}#tour .wv i:nth-child(3){animation-delay:.24s}#tour .wv i:nth-child(4){animation-delay:.36s}#tour .wv i:nth-child(5){animation-delay:.48s}
+@keyframes wvv{50%{height:40px}}
+#tour .vt{min-height:22px;text-align:center;font-size:15px;color:#ffd54f;margin-bottom:6px}
+#tour .bs{display:flex;flex-direction:column;background:#0277bd;border-radius:14px;padding:9px 14px;margin-bottom:12px;min-height:44px;text-align:left}
+#tour .bs b{font:600 12px Poppins,system-ui,sans-serif;letter-spacing:.28em;min-height:16px}
+#tour .bs em{font:600 16px Poppins,system-ui,sans-serif;font-style:normal;letter-spacing:.16em;color:#ffd54f}
+#tour .th{display:flex;border-radius:14px;overflow:hidden;margin-bottom:10px;border:1px solid rgba(255,255,255,.2)}
+#tour .th div{flex:1;text-align:center;padding:12px 0;font-size:14px;font-weight:600;transition:opacity .4s}
+#tour .th .l{background:#eef1f6;color:#3f4652}
+#tour .th .d{background:#16181c;color:#e8e8e8;opacity:.35}
+#tour .th.dk .d{opacity:1}
+#tour .th.dk .l{opacity:.35}
+#tour .kk{display:flex;gap:7px}
+#tour .kk b{flex:1;text-align:center;padding:10px 0;border-radius:12px;background:rgba(255,255,255,.1);font:500 18px Outfit,Poppins,sans-serif}
+#tour .lg{font-size:84px;animation:fl 3s ease-in-out infinite}
+#tour .fc{position:absolute;padding:6px 12px;border-radius:14px;font:600 14px Poppins,system-ui,sans-serif;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);animation:fl 3s ease-in-out infinite}
+#tour .f1{top:26px;left:26px;color:#ff8a80}
+#tour .f2{top:44px;right:30px;animation-delay:.6s;color:#9ecbff}
+#tour .f3{bottom:30px;left:44px;animation-delay:1.2s}
+@keyframes fl{50%{transform:translateY(-10px)}}
+#tour .ph{width:78px;height:140px;border:4px solid #fff;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;animation:rot 4s ease-in-out infinite;font:600 14px Poppins,system-ui,sans-serif;position:relative}
+#tour .ph span{position:absolute;text-align:center}
+#tour .ph .g1{animation:g1 4s ease-in-out infinite}
+#tour .ph .g2{font-size:11px;line-height:1.5;color:#ffd54f;opacity:0;animation:g2 4s ease-in-out infinite}
+@keyframes rot{0%,25%{transform:rotate(0)}45%,80%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+@keyframes g1{0%,30%{opacity:1}45%,80%{opacity:0}100%{opacity:1}}
+@keyframes g2{0%,30%{opacity:0}45%,80%{opacity:1}100%{opacity:0}}
+#tour{overflow:hidden}
+#tour::before,#tour::after{content:"";position:absolute;width:340px;height:340px;border-radius:50%;filter:blur(72px);pointer-events:none;animation:aur 12s ease-in-out infinite alternate}
+#tour::before{background:#2f6bd6;opacity:.5;top:-90px;left:-100px}
+#tour::after{background:#ffb300;opacity:.26;bottom:-130px;right:-110px;animation-delay:-6s}
+@keyframes aur{to{transform:translate(70px,50px) scale(1.25)}}
+#tour>*{position:relative;z-index:1}
+#tour .pg{display:flex;gap:6px;padding:calc(10px) 16px 0}
+#tour .pg i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.2);overflow:hidden;position:relative}
+#tour .pg i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#ffd54f,#fff3c4);transform:scaleX(0);transform-origin:left;transition:transform .5s}
+#tour .pg i.done::after,#tour .pg i.on::after{transform:none}
+#tour .tb.nx{animation:tinr .5s cubic-bezier(.2,.8,.2,1) both}
+#tour .tb.pv{animation:tinl .5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes tinr{from{opacity:0;transform:translateX(46px)}to{opacity:1;transform:none}}
+@keyframes tinl{from{opacity:0;transform:translateX(-46px)}to{opacity:1;transform:none}}
+#tour .stg{border:1px solid transparent;background:linear-gradient(rgba(13,22,46,.88),rgba(13,22,46,.88)) padding-box,linear-gradient(135deg,rgba(255,213,79,.85),rgba(66,165,245,.55),rgba(255,213,79,.12)) border-box;box-shadow:0 26px 60px rgba(0,0,0,.5),0 0 44px rgba(66,165,245,.2)}
+#tour .stg::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.09) 50%,transparent 60%);transform:translateX(-100%);animation:shn 5s ease-in-out infinite;pointer-events:none}
+@keyframes shn{60%,100%{transform:translateX(100%)}}
+#tour .sl{font:600 11px Poppins,system-ui,sans-serif;letter-spacing:.32em;color:#ffd54f;margin-bottom:8px}
+#tour h2{background:linear-gradient(90deg,#fff,#ffe9a8);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+#tour .cn{font:600 13px Poppins,system-ui,sans-serif;letter-spacing:.18em;color:rgba(255,255,255,.65)}
+#tour .tn{position:relative;overflow:hidden}
+#tour .tn::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.6),transparent);animation:sh 2.8s ease-in-out infinite}
+@keyframes sh{60%,100%{left:130%}}
+#tour .sk{position:absolute;width:6px;height:6px;border-radius:50%;background:#ffd54f;box-shadow:0 0 10px #ffd54f;animation:tw 2.4s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.1;transform:scale(.5)}50%{opacity:1;transform:scale(1.4)}}
+@media (prefers-reduced-motion:reduce){#tour *,#tour::before,#tour::after{animation:none!important;transition:none!important}}
+#cap{flex:none;height:0;overflow:hidden;display:flex;align-items:center;gap:10px;padding:0 16px;font:500 14px Poppins,system-ui,sans-serif;color:#0277bd;background:linear-gradient(90deg,rgba(2,119,189,.14),rgba(2,119,189,0));transition:height .18s}
+#cap.show{height:34px}
+#capt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+.wv2{display:flex;gap:3px;align-items:center;height:16px}
+.wv2 i{width:3px;height:6px;border-radius:2px;background:currentColor;animation:wv2 .8s ease-in-out infinite}
+.wv2 i:nth-child(2){animation-delay:.15s}.wv2 i:nth-child(3){animation-delay:.3s}
+@keyframes wv2{50%{height:16px}}
 body{-webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none}input{-webkit-user-select:text;user-select:text}
 #keys,#skeys,#sc,.row{contain:layout style}
 .rp{position:absolute;border-radius:50%;background:currentColor;opacity:.18;transform:scale(0);animation:rp .5s ease-out forwards;pointer-events:none}
@@ -114,6 +202,7 @@ html{background:var(--bg)}
 <body>
 <div id="app">
  <div class="bar"><span class="bt"><b>HEMANS</b><i>CALCULATOR</i></span><button data-act="mic" aria-label="Voice input"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button data-act="share" aria-label="Share"></button><button data-act="settings" aria-label="Settings"></button><button data-act="history" aria-label="History"></button></div>
+ <div id="cap"><span class="wv2"><i></i><i></i><i></i></span><span id="capt"></span></div>
  <div id="disp">0</div>
  <div class="row"><span id="l1">CGST [9.0%]</span><b id="v1">0.00</b></div>
  <div class="row"><span id="l2">SGST [9.0%]</span><b id="v2">0.00</b></div>
@@ -136,13 +225,15 @@ html{background:var(--bg)}
 <script>
 const KS=['(',')','^','C','7','8','9','/','=','4','5','6','*','⌫','1','2','3','-','AC','0','00','.','+','%'];
 function defLayout(){const P={'(':[0,0],')':[1,0],'^':[2,0],'%':[3,0],'AC':[4,0],'7':[0,1],'8':[1,1],'9':[2,1],'+':[3,1],'⌫':[4,1],'4':[0,2],'5':[1,2],'6':[2,2],'-':[3,2],'=':[4,2],'1':[0,3],'2':[1,3],'3':[2,3],'/':[3,3],'0':[0,4],'00':[1,4],'.':[2,4],'*':[3,4],'C':[4,4]};const o={};KS.forEach(k=>{const[c,r]=P[k];o[k]={c,r,w:1,h:k==='='?2:1}});return o}
-const DEF={layout:defLayout(),formula:'',brand:'HEMANS',haptic:true,pos:[3,5,18,40],neg:[3,5,18,40],prec:2,theme:'auto',cur:0,mode:{s:1,r:18}};
+const DEF={layout:defLayout(),formula:'',brand:'Smart',haptic:true,pos:[3,5,18,40],neg:[3,5,18,40],prec:2,theme:'auto',cur:0,mode:{s:1,r:18}};
 const CURS=['₹','$','€','£','—'];
-let S=load('gst:settings',DEF);S=Object.assign({},DEF,S);if(!S.layout||KS.some(k=>!S.layout[k]))S.layout=defLayout();
+let S=load('gst:settings',DEF);S=Object.assign({},DEF,S);if(!S.brand||S.brand==='HEMAN_SIYA'||S.brand==='Heman\u2019s'||S.brand==='Heman’s'||S.brand==="Heman's")S.brand='Smart';if(!S.layout||KS.some(k=>!S.layout[k]))S.layout=defLayout();
 let H=load('gst:history',[]);
 let expr='',fresh=false,shown=false,gst=false,edit=false,sel=null;
 function load(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):JSON.parse(JSON.stringify(d))}catch(e){return JSON.parse(JSON.stringify(d))}}
-function save(){try{localStorage.setItem('gst:settings',JSON.stringify(S));localStorage.setItem('gst:history',JSON.stringify(H))}catch(e){}}
+function saveNow(){try{localStorage.setItem('gst:settings',JSON.stringify(S));localStorage.setItem('gst:history',JSON.stringify(H))}catch(e){}}
+let _sv=0;function save(){clearTimeout(_sv);_sv=setTimeout(saveNow,150)}
+window.addEventListener('pagehide',saveNow);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow()});
 const $=id=>document.getElementById(id);
 function buzz(p){if(S.haptic&&navigator.vibrate){try{navigator.vibrate(p)}catch(e){}}}
 function toast(t,ms){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),ms||1400)}
@@ -259,7 +350,7 @@ function settings(){
  '<h3>Negative GST shortcuts (%)</h3><div class="g">'+S.neg.map((v,i)=>inp('neg',i,v)).join('')+'</div>'+
  '<h3>Decimal precision</h3><select id="pr">'+[0,1,2,3,4].map(n=>'<option '+(n===S.prec?'selected':'')+'>'+n+'</option>').join('')+'</select>'+
  '<h3>Theme</h3><select id="th">'+[['auto','Match device'],['light','Light'],['dark','Dark']].map(([v,l])=>'<option value="'+v+'" '+(v===S.theme?'selected':'')+'>'+l+'</option>').join('')+'</select>'+
- '<h3>Calculator name</h3><input id="nm" type="text" maxlength="24" placeholder="HEMAN_SIYA" value="'+(S.brand||'').replace(/"/g,'&quot;')+'">'+
+ '<h3>Calculator name</h3><input id="nm" type="text" maxlength="24" placeholder="Smart" value="'+(S.brand||'').replace(/"/g,'&quot;')+'">'+
  '<h3>Custom key C formula</h3><input id="fm" type="text" maxlength="60" placeholder="e.g. x*1.05+10" value="'+(S.formula||'')+'"><p style="margin:6px 0 0;font-size:13px;color:var(--ico)">x is the current amount. You can use + - * / ^ ( )</p>'+
  '<h3>Haptic feedback</h3><select id="hp"><option value="1" '+(S.haptic?'selected':'')+'>On</option><option value="0" '+(S.haptic?'':'selected')+'>Off</option></select>'+
  '<h3>Help</h3><button class="pill" id="tr">Show feature tour</button>'+
@@ -391,7 +482,9 @@ function applyVoice(raw,live){
 let vOn=false,vLast='',vRc=null,vBase=null,vTimer=null,vBusy=false,vAlts=[],vLastFinal='',vFinalAt=0,vNew=true,vTxt='',vAt=0,vFinalDone='';
 const vOpts={language:'en-IN',maxResults:5,partialResults:true,popup:false};
 const vCap=()=>window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.SpeechRecognition;
-function vBtn(on){const b=document.querySelector('[data-act="mic"]');if(b)b.classList.toggle('rec',on)}
+let _cT=0;function capSet(t){const c=$('cap');if(!c)return;c.classList.add('show');$('capt').textContent=t||'Listening\u2026';clearTimeout(_cT);if(t)_cT=setTimeout(()=>{if(vOn)$('capt').textContent='Listening\u2026'},3000)}
+function capHide(){clearTimeout(_cT);const c=$('cap');if(c)c.classList.remove('show')}
+function vBtn(on){const b=document.querySelector('[data-act="mic"]');if(b)b.classList.toggle('rec',on);if(on)capSet('');else capHide()}
 async function vKick(){if(!vOn||vBusy)return;const CP=vCap();if(!CP)return;vBusy=true;
  try{let l=false;try{const st=await CP.isListening();l=!!(st&&st.listening)}catch(e){}
   if(vOn&&!l){vNew=true;await Promise.race([CP.start(vOpts),new Promise(r=>setTimeout(r,2000))])}}catch(e){}
@@ -410,15 +503,15 @@ async function voice(){
     if(vNew&&vTxt&&((now-vAt<3500&&ext)||(now-vAt<1500&&same)))vNew=false;
     if(vNew||vBase===null){vBase=expr;vBF=fresh;vNew=false;vLast='';vFinalDone=''}
     if(vLast&&nm!==nz(vLast)&&nz(vLast).startsWith(nm))return;
-    vTxt=nm;vAt=now;vLast=m;vAlts=d.matches;applyVoice(m,true)});
-   await CP.addListener('listeningState',d=>{if(!d)return;if(d.status==='started')vNew=true;if(d.status==='stopped'){if(vLast&&vLast!==vFinalDone){const t=pickBest([vLast,...vAlts.filter(x=>x!==vLast)]);vFinalDone=vLast;applyVoice(t)}if(vOn)setTimeout(vKick,250)}});
+    vTxt=nm;vAt=now;vLast=m;vAlts=d.matches;applyVoice(m,true);capSet(m)});
+   await CP.addListener('listeningState',d=>{if(!d)return;if(d.status==='started')vNew=true;if(d.status==='stopped'){if(vLast&&vLast!==vFinalDone){const t=pickBest([vLast,...vAlts.filter(x=>x!==vLast)]);vFinalDone=vLast;applyVoice(t)}if(vOn)setTimeout(vKick,80)}});
    vOn=true;vNew=true;vTxt='';vBusy=false;vBtn(true);toast('Listening\u2026 tap the mic again to stop',2500);
-   clearInterval(vTimer);vTimer=setInterval(vKick,700);vKick()
+   clearInterval(vTimer);vTimer=setInterval(vKick,400);vKick()
   }else{
    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
    if(!SR){const nat=window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform();toast(nat?'Voice plug-in missing. Update package.json and android.yml in GitHub, then rebuild.':'Voice input is not supported in this browser',5000);return}
    const rc=new SR();vRc=rc;rc.lang='en-IN';rc.continuous=true;rc.interimResults=true;rc.maxAlternatives=5;
-   rc.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){const q=e.results[i],tx=pickBest(Array.from(q,a=>a.transcript));if(q.isFinal){applyVoice(tx);vBase=null}else{vStartUtt();applyVoice(tx,true)}}};
+   rc.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){const q=e.results[i],tx=pickBest(Array.from(q,a=>a.transcript));if(q.isFinal){applyVoice(tx);vBase=null}else{vStartUtt();applyVoice(tx,true);capSet(tx)}}};
    rc.onerror=e=>{if(e.error==='no-speech'||e.error==='aborted')return;vOn=false;vBtn(false);toast(e.error==='not-allowed'?'Microphone is blocked. Allow it in phone Settings > Apps > Permissions.':'Voice error: '+e.error,4000)};
    rc.onend=()=>{if(vOn&&vRc===rc){setTimeout(()=>{if(vOn&&vRc===rc){try{rc.start()}catch(x){}}},200)}else vBtn(false)};
    vOn=true;vBtn(true);toast('Listening\u2026 tap the mic again to stop',2500);rc.start()}
@@ -429,20 +522,40 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(a==='settings')settings();
  else if(a==='share'){if(land)copyT($('sr').textContent.trim(),'Result copied');else $('share').click()}
  else if(a==='history')$('hist').click();else if(a==='mic')voice()});
-const TOUR=[['\ud83e\uddee','Welcome to Smart GST Calc','A quick look at what it can do. You can skip this any time.'],
-['\ud83e\uddfe','GST in one tap','Type an amount, then tap +18% to add GST or \u221218% to take it out. You get CGST, SGST, IGST, Tax and Total. Long press a shortcut to change its rate.'],
-['\u2699\ufe0f','Smart keypad','Brackets, power (^) and % are built in. The green C key runs your own formula. Long press C to set it, for example x*1.05+10.'],
-['\ud83c\udfa4','Voice input','Tap the mic and speak, like 1000 plus 18 percent GST. It keeps listening and shows the result as you talk. Tap the mic again to stop.'],
-['\ud83c\udfa8','Make it yours','In Settings you can change the name at the top, the theme, decimals and vibration. Long press any other key to move or resize it.'],
-['\ud83d\udd2c','Scientific calculator','Turn your phone sideways for sin, cos, log, powers, memory and more. History and Share are in the top bar.']];
-let tourI=0,tourRes=null,tourP=Promise.resolve();
-function tourDraw(){const t=$('tour'),s=TOUR[tourI],last=tourI===TOUR.length-1;
- t.innerHTML='<div class="tt"><button id="tk">Skip</button></div><div class="tb"><div class="ti">'+s[0]+'</div><h2>'+s[1]+'</h2><p>'+s[2]+'</p></div><div class="tf"><button class="tp" id="tpv" style="visibility:'+(tourI?'visible':'hidden')+'">Back</button><div class="td">'+TOUR.map((_,i)=>'<i class="'+(i===tourI?'on':'')+'"></i>').join('')+'</div><button class="tn" id="tnx">'+(last?'Get started':'Next')+'</button></div>';
- $('tk').onclick=tourClose;$('tnx').onclick=()=>{if(last)tourClose();else{tourI++;tourDraw()}};$('tpv').onclick=()=>{if(tourI>0){tourI--;tourDraw()}}}
-function tourClose(){$('tour').classList.remove('show');try{localStorage.setItem('gst:tour','1')}catch(e){}if(tourRes){tourRes();tourRes=null}}
+const TOUR=[['Smart GST Calc','Fast GST, a scientific calculator and voice input, all in one app. Take a short tour.',0],
+['GST in one tap','Type an amount and tap a rate. You get CGST, SGST, IGST, Tax and Total instantly. Long press a rate to change it.',1],
+['Your own formula key','The green C key runs your formula. Long press C to set it, then tap C to apply it to any amount.',2],
+['Talk to it','Tap the mic and say, 1000 plus 18 percent GST. The result builds live as you speak.',3],
+['Make it yours','Set your own name at the top, pick light, dark or system theme, and move or resize any key.',4],
+['Scientific mode','Turn your phone sideways for sin, cos, log, powers, memory and more.',5]];
+let tourI=0,tourRes=null,tourP=Promise.resolve(),dTok=0;
+function dRun(steps,total,tok){steps.forEach(([ms,fn])=>setTimeout(()=>{if(tok===dTok)fn()},ms));setTimeout(()=>{if(tok===dTok)dRun(steps,total,tok)},total)}
+const dq=(s,q)=>s.querySelector(q);
+const DM=[
+ s=>{s.innerHTML='<div class="lg">\ud83e\uddee</div><b class="fc f1">+18%</b><b class="fc f2">sin</b><b class="fc f3">\ud83c\udfa4</b>'},
+ (s,tok)=>{s.innerHTML='<div class="mm"><div class="a" id="da">0</div><div class="rw"><div class="r"><span>CGST 9%</span><b>90</b></div><div class="r"><span>SGST 9%</span><b>90</b></div><div class="r"><span>IGST 18%</span><b>180</b></div><div class="r t"><span>Total</span><b>1180</b></div></div><div class="c"><b>+5%</b><b>+12%</b><b>+18%</b></div></div>';
+  const a=dq(s,'#da'),rs=[...s.querySelectorAll('.r')],cs=[...s.querySelectorAll('.c b')];
+  dRun([[0,()=>{a.textContent='0';rs.forEach(r=>r.classList.remove('on'));cs.forEach(c=>c.classList.remove('on'))}],[500,()=>a.textContent='1'],[760,()=>a.textContent='10'],[1020,()=>a.textContent='100'],[1280,()=>a.textContent='1000'],[1900,()=>cs[2].classList.add('on')],[2150,()=>rs[0].classList.add('on')],[2300,()=>rs[1].classList.add('on')],[2450,()=>rs[2].classList.add('on')],[2650,()=>rs[3].classList.add('on')]],5600,tok)},
+ (s,tok)=>{s.innerHTML='<div class="mm"><div class="a" id="da">200</div><div class="kr"><b>(</b><b>)</b><b>^</b><b>%</b><b class="g" id="kc">C</b></div><div class="tip" id="tp">Long press C to set a formula<br><u>x*1.05+10</u></div></div>';
+  const a=dq(s,'#da'),k=dq(s,'#kc'),t=dq(s,'#tp');
+  dRun([[0,()=>{a.textContent='200';k.classList.remove('hold','tap');t.classList.remove('on');a.classList.remove('fl')}],[700,()=>k.classList.add('hold')],[1500,()=>t.classList.add('on')],[3300,()=>{k.classList.remove('hold');t.classList.remove('on')}],[3800,()=>k.classList.add('tap')],[3950,()=>{a.textContent='220';a.classList.add('fl')}],[4100,()=>k.classList.remove('tap')],[4900,()=>a.classList.remove('fl')]],6400,tok)},
+ (s,tok)=>{s.innerHTML='<div class="mm"><div class="vo"><div class="orb"><i></i><i></i>\ud83c\udfa4</div><div class="wv"><i></i><i></i><i></i><i></i><i></i></div></div><div class="vt" id="vt">&nbsp;</div><div class="r on t"><span>Total</span><b id="vb">0</b></div></div>';
+  const t=dq(s,'#vt'),b=dq(s,'#vb'),w=(x,v)=>()=>{t.textContent=x;b.textContent=v};
+  dRun([[0,w('\u00a0','0')],[600,w('1000','1000')],[1300,w('1000 plus','1000')],[1900,w('1000 plus 18','1018')],[2500,w('1000 plus 18 percent','1018')],[3100,w('1000 plus 18 percent GST','1180')]],5800,tok)},
+ (s,tok)=>{s.innerHTML='<div class="mm"><div class="bs"><b id="bn"></b><em>CALCULATOR</em></div><div class="th" id="th"><div class="l">Light</div><div class="d">Dark</div></div><div class="kk"><b>7</b><b>8</b><b>9</b></div></div>';
+  const n=dq(s,'#bn'),th=dq(s,'#th'),nm='Smart',st=[[0,()=>{n.textContent='';th.className='th'}]];
+  for(let i=1;i<=nm.length;i++)st.push([300+i*160,()=>{n.textContent=nm.slice(0,i)}]);
+  st.push([2300,()=>{th.className='th dk'}],[3500,()=>{th.className='th'}],[4300,()=>{th.className='th dk'}]);
+  dRun(st,6200,tok)},
+ s=>{let k='';for(let i=0;i<12;i++)k+='<i class="sk" style="left:'+(8+(i*37)%84)+'%;top:'+(10+(i*53)%78)+'%;animation-delay:'+((i%6)*0.4)+'s"></i>';s.innerHTML=k+'<div class="ph"><span class="g1">GST</span><span class="g2">sin cos tan<br>log ^ \u03c0 !</span></div>'}];
+function tourDraw(dir){const t=$('tour'),s=TOUR[tourI],last=tourI===TOUR.length-1,n2=x=>(x<10?'0':'')+x;dTok++;
+ t.innerHTML='<div class="pg">'+TOUR.map((_,i)=>'<i class="'+(i<tourI?'done':i===tourI?'on':'')+'"></i>').join('')+'</div><div class="tt"><span>SMART GST CALC</span><button id="tk">Skip</button></div><div class="tb '+(dir<0?'pv':'nx')+'"><div class="stg" id="stg"></div><div class="sl">'+n2(tourI+1)+' / '+n2(TOUR.length)+'</div><h2>'+s[0]+'</h2><p>'+s[1]+'</p></div><div class="tf"><button class="tp" id="tpv" style="visibility:'+(tourI?'visible':'hidden')+'">Back</button><span class="cn">'+(last?'READY':'SWIPE')+'</span><button class="tn" id="tnx">'+(last?'Get started':'Next')+'</button></div>';
+ $('tk').onclick=tourClose;$('tnx').onclick=()=>{buzz(8);if(last)tourClose();else{tourI++;tourDraw(1)}};$('tpv').onclick=()=>{buzz(8);if(tourI>0){tourI--;tourDraw(-1)}};
+ try{DM[s[2]]($('stg'),dTok)}catch(e){console.error(e)}}
+function tourClose(){dTok++;$('tour').classList.remove('show');try{localStorage.setItem('gst:tour2','1')}catch(e){}if(tourRes){tourRes();tourRes=null}}
 function tourOpen(){tourI=0;tourDraw();$('tour').classList.add('show');tourP=new Promise(r=>{tourRes=r})}
-(function(){const t=$('tour');let x0=null;t.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});t.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)<60)return;if(dx<0&&tourI<TOUR.length-1){tourI++;tourDraw()}else if(dx>0&&tourI>0){tourI--;tourDraw()}},{passive:true})})();
-(function(){let seen='';try{seen=localStorage.getItem('gst:tour')}catch(e){}if(!seen)tourOpen()})();
+(function(){const t=$('tour');let x0=null;t.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});t.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)<60)return;if(dx<0&&tourI<TOUR.length-1){tourI++;tourDraw(1)}else if(dx>0&&tourI>0){tourI--;tourDraw(-1)}},{passive:true})})();
+(function(){let seen='';try{seen=localStorage.getItem('gst:tour2')}catch(e){}if(!seen)tourOpen()})();
 (async()=>{try{await new Promise(r=>setTimeout(r,900));await tourP;const CP=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.SpeechRecognition;if(!CP)return;let asked='';try{asked=localStorage.getItem('gst:micAsked')}catch(e){}if(asked)return;try{localStorage.setItem('gst:micAsked','1')}catch(e){}const p=await CP.checkPermissions();if(p.speechRecognition!=='granted')await CP.requestPermissions()}catch(e){}})();
 document.addEventListener('pointerdown',e=>{const b=e.target.closest('#keys button,#skeys button,#sc button,.bar button');if(!b||b.classList.contains('empty'))return;const r=b.getBoundingClientRect(),d=Math.max(r.width,r.height)*2.2,sp=document.createElement('span');sp.className='rp';sp.style.cssText='width:'+d+'px;height:'+d+'px;left:'+(e.clientX-r.left-d/2)+'px;top:'+(e.clientY-r.top-d/2)+'px';b.appendChild(sp);setTimeout(()=>sp.remove(),500)},{passive:true});
 window.addEventListener('resize',()=>render());

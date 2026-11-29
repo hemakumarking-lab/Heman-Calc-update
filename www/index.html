@@ -160,6 +160,23 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 #tour .sk{position:absolute;width:6px;height:6px;border-radius:50%;background:#ffd54f;box-shadow:0 0 10px #ffd54f;animation:tw 2.4s ease-in-out infinite}
 @keyframes tw{0%,100%{opacity:.1;transform:scale(.5)}50%{opacity:1;transform:scale(1.4)}}
 @media (prefers-reduced-motion:reduce){#tour *,#tour::before,#tour::after{animation:none!important;transition:none!important}}
+#tour{background:radial-gradient(720px 440px at 50% -6%,rgba(212,175,55,.30),transparent 70%),repeating-linear-gradient(135deg,rgba(255,255,255,.028) 0 2px,transparent 2px 14px),#07070b}
+#tour::before{background:#d4af37;opacity:.15;top:-150px;left:50%;margin-left:-170px}
+#tour::after{background:#3b6fd4;opacity:.16;bottom:-160px;right:-130px}
+#tour>.wm{position:absolute;z-index:0;right:16px;top:58px;font:600 150px Outfit,Poppins,system-ui,sans-serif;letter-spacing:-.05em;line-height:1;color:rgba(212,175,55,.08);pointer-events:none}
+#tour .tt span{color:#f6dc8b;letter-spacing:.26em}
+#tour .tt button{background:rgba(246,220,139,.08);border:1px solid rgba(246,220,139,.4);color:#f6dc8b}
+#tour .stg{height:262px;border-radius:30px;background:linear-gradient(rgba(14,14,20,.93),rgba(14,14,20,.93)) padding-box,linear-gradient(135deg,#f6dc8b,#a9822a 42%,rgba(246,220,139,.22)) border-box;box-shadow:0 30px 70px rgba(0,0,0,.65),0 0 64px rgba(212,175,55,.13)}
+#tour h2{font:600 30px Outfit,Poppins,system-ui,sans-serif;letter-spacing:.01em;background:linear-gradient(90deg,#fff 0%,#f6dc8b 62%,#d4af37 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+#tour p{color:rgba(255,255,255,.72);font-size:15px}
+#tour .chs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px;max-width:380px}
+#tour .chs b{font:500 12px Poppins,system-ui,sans-serif;padding:6px 13px;border-radius:20px;border:1px solid rgba(246,220,139,.4);color:#f6dc8b;background:rgba(246,220,139,.07);opacity:0;transform:translateY(8px);animation:cin .5s ease forwards}
+@keyframes cin{to{opacity:1;transform:none}}
+#tour .tf{padding:12px 20px 20px}
+#tour .tf .tp{width:52px;min-width:0;height:52px;padding:0;border-radius:50%;font-size:28px;line-height:1;background:rgba(255,255,255,.07);border:1px solid rgba(246,220,139,.35);color:#f6dc8b}
+#tour .td i{background:rgba(246,220,139,.22)}
+#tour .td i.on{background:linear-gradient(90deg,#f6dc8b,#d4af37);width:26px}
+#tour .tn{background:linear-gradient(160deg,#f6dc8b,#c9a227);color:#16130a;border-radius:30px;padding:15px 28px;box-shadow:0 10px 28px rgba(212,175,55,.38);min-width:120px}
 #cap{flex:none;height:0;overflow:hidden;display:flex;align-items:center;gap:10px;padding:0 16px;font:500 14px Poppins,system-ui,sans-serif;color:#0277bd;background:linear-gradient(90deg,rgba(2,119,189,.14),rgba(2,119,189,0));transition:height .18s}
 #cap.show{height:34px}
 #capt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
@@ -201,7 +218,7 @@ html{background:var(--bg)}
 </head>
 <body>
 <div id="app">
- <div class="bar"><span class="bt"><b>HEMANS</b><i>CALCULATOR</i></span><button data-act="mic" aria-label="Voice input"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button data-act="share" aria-label="Share"></button><button data-act="settings" aria-label="Settings"></button><button data-act="history" aria-label="History"></button></div>
+ <div class="bar"><span class="bt"><b>Heman’s</b><i>CALCULATOR</i></span><button data-act="mic" aria-label="Voice input"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button data-act="share" aria-label="Share"></button><button data-act="settings" aria-label="Settings"></button><button data-act="history" aria-label="History"></button></div>
  <div id="cap"><span class="wv2"><i></i><i></i><i></i></span><span id="capt"></span></div>
  <div id="disp">0</div>
  <div class="row"><span id="l1">CGST [9.0%]</span><b id="v1">0.00</b></div>
@@ -218,17 +235,18 @@ html{background:var(--bg)}
  <div id="sc"></div>
  <div id="keys"></div>
 </div>
-<div id="sci"><div class="bar"><span class="bt"><b>HEMANS</b><i>CALCULATOR</i></span><button data-act="share" aria-label="Copy result"></button><button data-act="settings" aria-label="Settings"></button></div><div id="sd"><div id="sx"></div><div id="sr">0</div></div><div id="skeys"></div></div>
+<div id="sci"><div class="bar"><span class="bt"><b>Heman’s</b><i>CALCULATOR</i></span><button data-act="share" aria-label="Copy result"></button><button data-act="settings" aria-label="Settings"></button></div><div id="sd"><div id="sx"></div><div id="sr">0</div></div><div id="skeys"></div></div>
 <div id="tour" role="dialog" aria-label="Feature tour"></div>
 <div id="ov"><div class="sheet" id="sheet"></div></div>
 <div id="toast"></div>
 <script>
 const KS=['(',')','^','C','7','8','9','/','=','4','5','6','*','⌫','1','2','3','-','AC','0','00','.','+','%'];
 function defLayout(){const P={'(':[0,0],')':[1,0],'^':[2,0],'%':[3,0],'AC':[4,0],'7':[0,1],'8':[1,1],'9':[2,1],'+':[3,1],'⌫':[4,1],'4':[0,2],'5':[1,2],'6':[2,2],'-':[3,2],'=':[4,2],'1':[0,3],'2':[1,3],'3':[2,3],'/':[3,3],'0':[0,4],'00':[1,4],'.':[2,4],'*':[3,4],'C':[4,4]};const o={};KS.forEach(k=>{const[c,r]=P[k];o[k]={c,r,w:1,h:k==='='?2:1}});return o}
-const DEF={layout:defLayout(),formula:'',brand:'Smart',haptic:true,pos:[3,5,18,40],neg:[3,5,18,40],prec:2,theme:'auto',cur:0,mode:{s:1,r:18}};
+const DEF={layout:defLayout(),formula:'',brand:'Heman’s',haptic:true,pos:[3,5,18,40],neg:[3,5,18,40],prec:2,theme:'auto',cur:0,mode:{s:1,r:18}};
 const CURS=['₹','$','€','£','—'];
-let S=load('gst:settings',DEF);S=Object.assign({},DEF,S);if(!S.brand||S.brand==='HEMAN_SIYA'||S.brand==='Heman\u2019s'||S.brand==='Heman’s'||S.brand==="Heman's")S.brand='Smart';if(!S.layout||KS.some(k=>!S.layout[k]))S.layout=defLayout();
+let S=load('gst:settings',DEF);S=Object.assign({},DEF,S);if(!S.brand||S.brand==='HEMAN_SIYA'||S.brand==='Smart'||S.brand==='SMART')S.brand='Heman’s';if(!S.layout||KS.some(k=>!S.layout[k]))S.layout=defLayout();
 let H=load('gst:history',[]);
+(function(){const ok=a=>Array.isArray(a)&&a.length===4&&a.every(x=>typeof x==='number'&&isFinite(x)&&x>=0&&x<=100);if(!ok(S.pos))S.pos=DEF.pos.slice();if(!ok(S.neg))S.neg=DEF.neg.slice();if(![0,1,2,3,4].includes(S.prec))S.prec=2;if(!['auto','light','dark'].includes(S.theme))S.theme='auto';if(typeof S.formula!=='string')S.formula='';if(typeof S.brand!=='string')S.brand='Heman’s';if(!Array.isArray(H))H=[];H=H.filter(e=>e&&typeof e.e==='string'&&isFinite(e.t)).slice(0,50)})();
 let expr='',fresh=false,shown=false,gst=false,edit=false,sel=null;
 function load(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):JSON.parse(JSON.stringify(d))}catch(e){return JSON.parse(JSON.stringify(d))}}
 function saveNow(){try{localStorage.setItem('gst:settings',JSON.stringify(S));localStorage.setItem('gst:history',JSON.stringify(H))}catch(e){}}
@@ -266,7 +284,7 @@ function renderNow(){
  document.querySelectorAll('#sc button').forEach(b=>b.classList.toggle('on',gst&&!!S.mode&&+b.dataset.s===S.mode.s&&+b.dataset.r===S.mode.r));
  ['v1','v2','v3','v4','v5'].forEach(id=>{const e=$(id);if(e.offsetParent===null)return;const kk=e.textContent+'|'+e.clientWidth;if(e._k===kk)return;e._k=kk;e.style.fontSize='';const base=parseFloat(getComputedStyle(e).fontSize);let fs=base;for(const k of [1,.75,.55]){fs=Math.round(base*k);e.style.fontSize=fs+'px';if(e.scrollWidth<=e.clientWidth)break}e.scrollLeft=e.scrollWidth});
 }
-function applyBrand(){const n=(S.brand||'').trim()||'HEMANS';document.querySelectorAll('.bar .bt b').forEach(b=>b.textContent=n)}
+function applyBrand(){const n=(S.brand||'').trim()||'Heman’s';document.querySelectorAll('.bar .bt b').forEach(b=>b.textContent=n)}
 function rateEdit(s,ix){const arr=s>0?S.pos:S.neg,old=arr[ix];
  open('<h2>Edit GST % ('+(s>0?'+':'\u2212')+')</h2><input id="rx" type="number" inputmode="decimal" step="0.1" min="0" max="100" value="'+old+'" aria-label="GST percentage"><div class="f"><button id="rc">Cancel</button><button class="p" id="ry">Save</button></div>');
  const inp=$('rx');setTimeout(()=>{inp.focus();inp.select()},50);$('rc').onclick=close;
@@ -350,7 +368,7 @@ function settings(){
  '<h3>Negative GST shortcuts (%)</h3><div class="g">'+S.neg.map((v,i)=>inp('neg',i,v)).join('')+'</div>'+
  '<h3>Decimal precision</h3><select id="pr">'+[0,1,2,3,4].map(n=>'<option '+(n===S.prec?'selected':'')+'>'+n+'</option>').join('')+'</select>'+
  '<h3>Theme</h3><select id="th">'+[['auto','Match device'],['light','Light'],['dark','Dark']].map(([v,l])=>'<option value="'+v+'" '+(v===S.theme?'selected':'')+'>'+l+'</option>').join('')+'</select>'+
- '<h3>Calculator name</h3><input id="nm" type="text" maxlength="24" placeholder="Smart" value="'+(S.brand||'').replace(/"/g,'&quot;')+'">'+
+ '<h3>Calculator name</h3><input id="nm" type="text" maxlength="24" placeholder="Heman’s" value="'+(S.brand||'').replace(/"/g,'&quot;')+'">'+
  '<h3>Custom key C formula</h3><input id="fm" type="text" maxlength="60" placeholder="e.g. x*1.05+10" value="'+(S.formula||'')+'"><p style="margin:6px 0 0;font-size:13px;color:var(--ico)">x is the current amount. You can use + - * / ^ ( )</p>'+
  '<h3>Haptic feedback</h3><select id="hp"><option value="1" '+(S.haptic?'selected':'')+'>On</option><option value="0" '+(S.haptic?'':'selected')+'>Off</option></select>'+
  '<h3>Help</h3><button class="pill" id="tr">Show feature tour</button>'+
@@ -427,6 +445,7 @@ const SW={hundred:100,thousand:1e3,lakh:1e5,lakhs:1e5,lac:1e5,lacs:1e5,million:1
 const has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 function spoken(t){const out=[];let act=false,tot=0,cur=0;const fl=()=>{if(act){out.push(String(tot+cur));act=false;tot=0;cur=0}};
  const tk=t.split(/\s+/).filter(Boolean);for(let i=0;i<tk.length;i++){const w=tk[i];
+  if(w==='and'&&act&&i+1<tk.length&&has(UW,tk[i+1]))continue;
   if(/^\d+(\.\d+)?$/.test(w)){if(act&&cur)fl();cur=parseFloat(w);act=true;continue}
   if(has(UW,w)){const u=UW[w];if(act&&u>=1&&u<=9&&cur>0&&cur%10!==0)fl();if(!act&&u>=1&&u<=9&&i+1<tk.length&&has(UW,tk[i+1])&&UW[tk[i+1]]>=10){act=true;cur=u*100;continue}act=true;cur+=u;continue}
   if(has(SW,w)){act=true;if(w==='hundred')cur=(cur||1)*100;else{tot+=(cur||1)*SW[w];cur=0}continue}
@@ -438,13 +457,15 @@ function knownW(w){return has(UW,w)||has(SW,w)||OPW.includes(w)||/^\d+(\.\d+)?$/
 function splitW(w){if(knownW(w))return[w];for(let i=w.length-1;i>0;i--){const a=w.slice(0,i);if(knownW(a)){const r=splitW(w.slice(i));if(r)return[a,...r]}}return null}
 function glue(c){return c.split(/\s+/).filter(Boolean).map(w=>{const m=w.match(/^(\d+(?:\.\d+)?)([a-z]+)$/);if(m){const r=splitW(m[2]);return r?[m[1],...r].join(' '):w}if(has(HOMO,w))return HOMO[w];if(/^[a-z]+$/.test(w)&&!knownW(w)){const r=splitW(w);return r?r.join(' '):w}return w}).join(' ')}
 function fixV(c){return c.replace(/\bg\.?\s?s\.?\s?[td]\b/g,'gst').replace(/\b(jst|gest|just)\b(?=\s*\d|\s*$)/g,'gst').replace(/\b(minors?|miners|mynus)\b/g,'minus').replace(/\b(pluss|plas)\b/g,'plus').replace(/(\d)\s+time\b/g,'$1 times').replace(/\b(\d+|plus|minus|times|into|over|by)\s+for\b/g,'$1 four').replace(/\bfor\s+(plus|minus|times|into|over|by)\b/g,'four $1')}
-function pickBest(a){for(const m of a){const r=voiceParse(m);if(r.cmd||r.e||r.rate!==null)return m}return a[0]}
-function voiceParse(raw){
+function pickBest(a){let best=null,bu=1e9;for(const m of a){const r=voiceParse(m);if(!(r.cmd||r.e||r.rate!==null))continue;const u=r.cmd?0:(r.unk||0);if(u<bu){bu=u;best=m;if(u===0)break}}return best!==null?best:a[0]}
+function dbl(c){const D={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9};return c.replace(/\b(double|triple)\s+(zero|one|two|three|four|five|six|seven|eight|nine|\d)\b/g,(m,k,d)=>String(/\d/.test(d)?d:D[d]).repeat(k==='double'?2:3))}
+const FILL=new Set(['gst','to','from','on','of','the','is','what','calculate','and','a','please','for','total','amount','rupees','rupee','rs','at','in','equals','equal','answer','it','then','now']);
+function voiceParse0(raw){
  const c=raw.trim().toLowerCase().replace(/[.!]+$/,'');
  if(/^(clear|all clear|reset|cancel)$/.test(c))return{cmd:'AC'};
  if(/^(delete|backspace|back|undo)$/.test(c))return{cmd:'\u232b'};
  if(/^(equals?|calculate|result|answer|total)$/.test(c))return{cmd:'='};
- let t=' '+fixV(glue(c)).replace(/(\d),(?=\d{3})/g,'$1').replace(/[\u20b9$]/g,' ')
+ let t=' '+fixV(dbl(glue(c))).replace(/(\d),(?=\d{3})/g,'$1').replace(/[\u20b9$]/g,' ')
   .replace(/\b(to the power of|raised to the power|raised to|power)\b/g,' ^ ')
   .replace(/\b(multiplied by|multiply by|multiply|times|into|cross|x)\b/g,' * ')
   .replace(/\b(divided by|divide by|divide|divided|over)\b/g,' / ')
@@ -458,10 +479,11 @@ function voiceParse(raw){
  s=s.replace(/(\d+(?:\.\d+)?)\s*%\s*of\s*(\d+(?:\.\d+)?)/g,'( $2 * $1 / 100 )');
  let sign=1,rate=null;
  for(const re of [/([+\-])?\s*(\d+(?:\.\d+)?)\s*%?\s*gst/,/([+\-])?\s*gst\s*(?:at|to)?\s*(\d+(?:\.\d+)?)\s*%?/]){const m=s.match(re);if(m){sign=m[1]==='-'?-1:1;rate=parseFloat(m[2]);s=s.replace(m[0],' ');break}}
- let e='';for(const tk of s.split(/\s+/).filter(x=>/^[0-9.+\-*/^()%]+$/.test(x))){if(/^\d/.test(tk)&&/\d$/.test(e))e+='+';e+=tk}
+ let e='',unk=0;for(const tk of s.split(/\s+/).filter(Boolean)){if(!/^[0-9.+\-*/^()%]+$/.test(tk)){if(!FILL.has(tk))unk++;continue}if(/^\d/.test(tk)&&/\d$/.test(e))e+='+';e+=tk}
  for(let k=0;k<6&&e.indexOf('%')>=0;k++){const i=e.indexOf('%'),m=e.slice(0,i).match(/^(.*[+\-*/^(])?(\d+(?:\.\d+)?)$/);if(!m)return{e:'',rate,sign};const n=parseFloat(m[2]),left=m[1]||'';const v=/[+\-]$/.test(left)?ev(left.slice(0,-1))*n/100:n/100;e=left+v.toFixed(8).replace(/\.?0+$/,'')+e.slice(i+1)}
  if(rate!==null)e=e.replace(/[+\-*/^]+$/,'');
- return{e,rate,sign}}
+ return{e,rate,sign,unk}}
+const _vpc=new Map();function voiceParse(raw){let r=_vpc.get(raw);if(!r){r=voiceParse0(raw);if(_vpc.size>150)_vpc.clear();_vpc.set(raw,r)}return r}
 
 let vBF=false;
 function vStartUtt(){if(vBase===null){vBase=expr;vBF=fresh}}
@@ -485,9 +507,10 @@ const vCap=()=>window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plug
 let _cT=0;function capSet(t){const c=$('cap');if(!c)return;c.classList.add('show');$('capt').textContent=t||'Listening\u2026';clearTimeout(_cT);if(t)_cT=setTimeout(()=>{if(vOn)$('capt').textContent='Listening\u2026'},3000)}
 function capHide(){clearTimeout(_cT);const c=$('cap');if(c)c.classList.remove('show')}
 function vBtn(on){const b=document.querySelector('[data-act="mic"]');if(b)b.classList.toggle('rec',on);if(on)capSet('');else capHide()}
-async function vKick(){if(!vOn||vBusy)return;const CP=vCap();if(!CP)return;vBusy=true;
+let vLastStart=0;
+async function vKick(force){if(!vOn||vBusy)return;const CP=vCap();if(!CP)return;if(force!==true&&Date.now()-vLastStart<1500)return;vBusy=true;
  try{let l=false;try{const st=await CP.isListening();l=!!(st&&st.listening)}catch(e){}
-  if(vOn&&!l){vNew=true;await Promise.race([CP.start(vOpts),new Promise(r=>setTimeout(r,2000))])}}catch(e){}
+  if(vOn&&!l){vNew=true;vLastStart=Date.now();await Promise.race([CP.start(vOpts),new Promise(r=>setTimeout(r,2000))])}}catch(e){}
  vBusy=false}
 async function voiceStop(msg){const CP=vCap();vOn=false;clearInterval(vTimer);vBtn(false);vLast='';vBase=null;try{if(vRc){vRc.stop();vRc=null}}catch(e){}try{if(CP){await CP.stop();await CP.removeAllListeners()}}catch(e){}if(msg)toast(msg)}
 async function voice(){
@@ -498,15 +521,15 @@ async function voice(){
    const av=await CP.available();if(!av.available){toast('Voice input is not available on this phone');return}
    let p=await CP.checkPermissions();if(p.speechRecognition!=='granted'){p=await CP.requestPermissions();if(p.speechRecognition!=='granted'){toast('Microphone is blocked. Open phone Settings > Apps > Smart GST Calc > Permissions and allow Microphone.',5000);return}}
    await CP.removeAllListeners();
-   await CP.addListener('partialResults',d=>{if(!d||!d.matches||!d.matches[0])return;const m=d.matches[0],nz=x=>x.toLowerCase().replace(/[^a-z0-9]/g,''),nm=nz(m),now=Date.now();
+   await CP.addListener('partialResults',d=>{if(!d||!d.matches||!d.matches[0])return;const m0=d.matches[0],m=(d.matches.length>1&&(voiceParse(m0).unk||0)>0)?pickBest(d.matches):m0,nz=x=>x.toLowerCase().replace(/[^a-z0-9]/g,''),nm=nz(m),now=Date.now();
     const a1=voiceParse(m).e,a0=vLast?voiceParse(vLast).e:'',ext=(nm.length>vTxt.length&&nm.startsWith(vTxt))||(a0&&a1&&a1.length>a0.length&&a1.startsWith(a0)),same=nm===vTxt||(a0&&a1&&a1===a0);
     if(vNew&&vTxt&&((now-vAt<3500&&ext)||(now-vAt<1500&&same)))vNew=false;
     if(vNew||vBase===null){vBase=expr;vBF=fresh;vNew=false;vLast='';vFinalDone=''}
     if(vLast&&nm!==nz(vLast)&&nz(vLast).startsWith(nm))return;
     vTxt=nm;vAt=now;vLast=m;vAlts=d.matches;applyVoice(m,true);capSet(m)});
-   await CP.addListener('listeningState',d=>{if(!d)return;if(d.status==='started')vNew=true;if(d.status==='stopped'){if(vLast&&vLast!==vFinalDone){const t=pickBest([vLast,...vAlts.filter(x=>x!==vLast)]);vFinalDone=vLast;applyVoice(t)}if(vOn)setTimeout(vKick,80)}});
+   await CP.addListener('listeningState',d=>{if(!d)return;if(d.status==='started')vNew=true;if(d.status==='stopped'){if(vLast&&vLast!==vFinalDone){const t=pickBest([vLast,...vAlts.filter(x=>x!==vLast)]);vFinalDone=vLast;applyVoice(t)}if(vOn)setTimeout(()=>vKick(true),120)}});
    vOn=true;vNew=true;vTxt='';vBusy=false;vBtn(true);toast('Listening\u2026 tap the mic again to stop',2500);
-   clearInterval(vTimer);vTimer=setInterval(vKick,400);vKick()
+   clearInterval(vTimer);vTimer=setInterval(vKick,600);vKick(true)
   }else{
    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
    if(!SR){const nat=window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform();toast(nat?'Voice plug-in missing. Update package.json and android.yml in GitHub, then rebuild.':'Voice input is not supported in this browser',5000);return}
@@ -522,12 +545,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(a==='settings')settings();
  else if(a==='share'){if(land)copyT($('sr').textContent.trim(),'Result copied');else $('share').click()}
  else if(a==='history')$('hist').click();else if(a==='mic')voice()});
-const TOUR=[['Smart GST Calc','Fast GST, a scientific calculator and voice input, all in one app. Take a short tour.',0],
-['GST in one tap','Type an amount and tap a rate. You get CGST, SGST, IGST, Tax and Total instantly. Long press a rate to change it.',1],
-['Your own formula key','The green C key runs your formula. Long press C to set it, then tap C to apply it to any amount.',2],
-['Talk to it','Tap the mic and say, 1000 plus 18 percent GST. The result builds live as you speak.',3],
-['Make it yours','Set your own name at the top, pick light, dark or system theme, and move or resize any key.',4],
-['Scientific mode','Turn your phone sideways for sin, cos, log, powers, memory and more.',5]];
+const TOUR=[['Smart GST Calc','Fast GST, a scientific calculator and voice input, all in one app. Take a short tour.',0,['GST','Scientific','Voice','Custom keys']],
+['GST in one tap','Type an amount and tap a rate. You get CGST, SGST, IGST, Tax and Total instantly. Long press a rate to change it.',1,['CGST','SGST','IGST','Add or remove GST']],
+['Your own formula key','The green C key runs your formula. Long press C to set it, then tap C to apply it to any amount.',2,['Your formula','Long press C','One tap']],
+['Talk to it','Tap the mic and say, 1000 plus 18 percent GST. The result builds live as you speak.',3,['Live caption','Hands free','Indian English']],
+['Make it yours','Set your own name at the top, pick light, dark or system theme, and move or resize any key.',4,['Your name','Light or dark','Move keys','Haptics']],
+['Scientific mode','Turn your phone sideways for sin, cos, log, powers, memory and more.',5,['sin cos tan','nCr nPr','Memory','Ans']]];
 let tourI=0,tourRes=null,tourP=Promise.resolve(),dTok=0;
 function dRun(steps,total,tok){steps.forEach(([ms,fn])=>setTimeout(()=>{if(tok===dTok)fn()},ms));setTimeout(()=>{if(tok===dTok)dRun(steps,total,tok)},total)}
 const dq=(s,q)=>s.querySelector(q);
@@ -543,19 +566,19 @@ const DM=[
   const t=dq(s,'#vt'),b=dq(s,'#vb'),w=(x,v)=>()=>{t.textContent=x;b.textContent=v};
   dRun([[0,w('\u00a0','0')],[600,w('1000','1000')],[1300,w('1000 plus','1000')],[1900,w('1000 plus 18','1018')],[2500,w('1000 plus 18 percent','1018')],[3100,w('1000 plus 18 percent GST','1180')]],5800,tok)},
  (s,tok)=>{s.innerHTML='<div class="mm"><div class="bs"><b id="bn"></b><em>CALCULATOR</em></div><div class="th" id="th"><div class="l">Light</div><div class="d">Dark</div></div><div class="kk"><b>7</b><b>8</b><b>9</b></div></div>';
-  const n=dq(s,'#bn'),th=dq(s,'#th'),nm='Smart',st=[[0,()=>{n.textContent='';th.className='th'}]];
+  const n=dq(s,'#bn'),th=dq(s,'#th'),nm='Heman’s',st=[[0,()=>{n.textContent='';th.className='th'}]];
   for(let i=1;i<=nm.length;i++)st.push([300+i*160,()=>{n.textContent=nm.slice(0,i)}]);
   st.push([2300,()=>{th.className='th dk'}],[3500,()=>{th.className='th'}],[4300,()=>{th.className='th dk'}]);
   dRun(st,6200,tok)},
  s=>{let k='';for(let i=0;i<12;i++)k+='<i class="sk" style="left:'+(8+(i*37)%84)+'%;top:'+(10+(i*53)%78)+'%;animation-delay:'+((i%6)*0.4)+'s"></i>';s.innerHTML=k+'<div class="ph"><span class="g1">GST</span><span class="g2">sin cos tan<br>log ^ \u03c0 !</span></div>'}];
 function tourDraw(dir){const t=$('tour'),s=TOUR[tourI],last=tourI===TOUR.length-1,n2=x=>(x<10?'0':'')+x;dTok++;
- t.innerHTML='<div class="pg">'+TOUR.map((_,i)=>'<i class="'+(i<tourI?'done':i===tourI?'on':'')+'"></i>').join('')+'</div><div class="tt"><span>SMART GST CALC</span><button id="tk">Skip</button></div><div class="tb '+(dir<0?'pv':'nx')+'"><div class="stg" id="stg"></div><div class="sl">'+n2(tourI+1)+' / '+n2(TOUR.length)+'</div><h2>'+s[0]+'</h2><p>'+s[1]+'</p></div><div class="tf"><button class="tp" id="tpv" style="visibility:'+(tourI?'visible':'hidden')+'">Back</button><span class="cn">'+(last?'READY':'SWIPE')+'</span><button class="tn" id="tnx">'+(last?'Get started':'Next')+'</button></div>';
+ t.innerHTML='<div class="wm">'+n2(tourI+1)+'</div><div class="tt"><span>\u25c6 SMART GST CALC</span><button id="tk">Skip</button></div><div class="tb '+(dir<0?'pv':'nx')+'"><div class="stg" id="stg"></div><h2>'+s[0]+'</h2><p>'+s[1]+'</p><div class="chs">'+s[3].map((c,i)=>'<b style="animation-delay:'+(0.25+i*0.1)+'s">'+c+'</b>').join('')+'</div></div><div class="tf"><button class="tp" id="tpv" aria-label="Back" style="visibility:'+(tourI?'visible':'hidden')+'">\u2039</button><div class="td">'+TOUR.map((_,i)=>'<i class="'+(i===tourI?'on':'')+'"></i>').join('')+'</div><button class="tn" id="tnx">'+(last?'Get started':'Next')+' \u203a</button></div>';
  $('tk').onclick=tourClose;$('tnx').onclick=()=>{buzz(8);if(last)tourClose();else{tourI++;tourDraw(1)}};$('tpv').onclick=()=>{buzz(8);if(tourI>0){tourI--;tourDraw(-1)}};
  try{DM[s[2]]($('stg'),dTok)}catch(e){console.error(e)}}
-function tourClose(){dTok++;$('tour').classList.remove('show');try{localStorage.setItem('gst:tour2','1')}catch(e){}if(tourRes){tourRes();tourRes=null}}
+function tourClose(){dTok++;$('tour').classList.remove('show');try{localStorage.setItem('gst:tour3','1')}catch(e){}if(tourRes){tourRes();tourRes=null}}
 function tourOpen(){tourI=0;tourDraw();$('tour').classList.add('show');tourP=new Promise(r=>{tourRes=r})}
 (function(){const t=$('tour');let x0=null;t.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});t.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)<60)return;if(dx<0&&tourI<TOUR.length-1){tourI++;tourDraw(1)}else if(dx>0&&tourI>0){tourI--;tourDraw(-1)}},{passive:true})})();
-(function(){let seen='';try{seen=localStorage.getItem('gst:tour2')}catch(e){}if(!seen)tourOpen()})();
+(function(){let seen='';try{seen=localStorage.getItem('gst:tour3')}catch(e){}if(!seen){try{tourOpen()}catch(e){console.error(e)}}})();
 (async()=>{try{await new Promise(r=>setTimeout(r,900));await tourP;const CP=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.SpeechRecognition;if(!CP)return;let asked='';try{asked=localStorage.getItem('gst:micAsked')}catch(e){}if(asked)return;try{localStorage.setItem('gst:micAsked','1')}catch(e){}const p=await CP.checkPermissions();if(p.speechRecognition!=='granted')await CP.requestPermissions()}catch(e){}})();
 document.addEventListener('pointerdown',e=>{const b=e.target.closest('#keys button,#skeys button,#sc button,.bar button');if(!b||b.classList.contains('empty'))return;const r=b.getBoundingClientRect(),d=Math.max(r.width,r.height)*2.2,sp=document.createElement('span');sp.className='rp';sp.style.cssText='width:'+d+'px;height:'+d+'px;left:'+(e.clientX-r.left-d/2)+'px;top:'+(e.clientY-r.top-d/2)+'px';b.appendChild(sp);setTimeout(()=>sp.remove(),500)},{passive:true});
 window.addEventListener('resize',()=>render());

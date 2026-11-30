@@ -69,8 +69,15 @@ jobs:
       - name: Build debug APK
         working-directory: android
         run: |
-          chmod +x gradlew
-          ./gradlew assembleDebug -PbumpedCode=true
+          if [ ! -f "gradlew" ]; then
+            gradle wrapper --gradle-version 8.7 || true
+          fi
+          if [ -f "gradlew" ]; then
+            chmod +x gradlew
+            ./gradlew assembleDebug -PbumpedCode=true
+          else
+            gradle assembleDebug -PbumpedCode=true
+          fi
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4

@@ -240,7 +240,7 @@ html{background:var(--bg)}
 <div id="ov"><div class="sheet" id="sheet"></div></div>
 <div id="toast"></div>
 <script>
-const APP_VER='2026-11-30.6';
+const APP_VER='2026-11-30.7-voice-restored';
 const KS=['(',')','^','C','7','8','9','/','=','4','5','6','*','⌫','1','2','3','-','AC','0','00','.','+','%'];
 function defLayout(){const P={'(':[0,0],')':[1,0],'^':[2,0],'%':[3,0],'AC':[4,0],'7':[0,1],'8':[1,1],'9':[2,1],'+':[3,1],'⌫':[4,1],'4':[0,2],'5':[1,2],'6':[2,2],'-':[3,2],'=':[4,2],'1':[0,3],'2':[1,3],'3':[2,3],'/':[3,3],'0':[0,4],'00':[1,4],'.':[2,4],'*':[3,4],'C':[4,4]};const o={};KS.forEach(k=>{const[c,r]=P[k];o[k]={c,r,w:1,h:k==='='?2:1}});return o}
 const DEF={layout:defLayout(),formula:'',brand:'Heman’s',haptic:true,pos:[3,5,18,40],neg:[3,5,18,40],prec:2,theme:'auto',cur:0,mode:{s:1,r:18}};
@@ -447,7 +447,6 @@ const SW={hundred:100,thousand:1e3,lakh:1e5,lakhs:1e5,lac:1e5,lacs:1e5,million:1
 const has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 function spoken(t){const out=[];let act=false,tot=0,cur=0;const fl=()=>{if(act){out.push(String(tot+cur));act=false;tot=0;cur=0}};
  const tk=t.split(/\s+/).filter(Boolean);for(let i=0;i<tk.length;i++){const w=tk[i];
-  if(w==='and'&&act&&i+1<tk.length&&has(UW,tk[i+1]))continue;
   if(/^\d+(\.\d+)?$/.test(w)){if(act&&cur)fl();cur=parseFloat(w);act=true;continue}
   if(has(UW,w)){const u=UW[w];if(act&&u>=1&&u<=9&&cur>0&&cur%10!==0)fl();if(!act&&u>=1&&u<=9&&i+1<tk.length&&has(UW,tk[i+1])&&UW[tk[i+1]]>=10){act=true;cur=u*100;continue}act=true;cur+=u;continue}
   if(has(SW,w)){act=true;if(w==='hundred')cur=(cur||1)*100;else{tot+=(cur||1)*SW[w];cur=0}continue}
@@ -459,16 +458,14 @@ function knownW(w){return has(UW,w)||has(SW,w)||OPW.includes(w)||/^\d+(\.\d+)?$/
 function splitW(w){if(knownW(w))return[w];for(let i=w.length-1;i>0;i--){const a=w.slice(0,i);if(knownW(a)){const r=splitW(w.slice(i));if(r)return[a,...r]}}return null}
 function glue(c){return c.split(/\s+/).filter(Boolean).map(w=>{const m=w.match(/^(\d+(?:\.\d+)?)([a-z]+)$/);if(m){const r=splitW(m[2]);return r?[m[1],...r].join(' '):w}if(has(HOMO,w))return HOMO[w];if(/^[a-z]+$/.test(w)&&!knownW(w)){const r=splitW(w);return r?r.join(' '):w}return w}).join(' ')}
 function fixV(c){return c.replace(/\bg\.?\s?s\.?\s?[td]\b/g,'gst').replace(/\b(jst|gest|just)\b(?=\s*\d|\s*$)/g,'gst').replace(/\b(minors?|miners|mynus)\b/g,'minus').replace(/\b(pluss|plas)\b/g,'plus').replace(/(\d)\s+time\b/g,'$1 times').replace(/\b(\d+|plus|minus|times|into|over|by)\s+for\b/g,'$1 four').replace(/\bfor\s+(plus|minus|times|into|over|by)\b/g,'four $1')}
-function pickBest(a){let best=null,bu=1e9;for(const m of a){const r=voiceParse(m);if(!(r.cmd||r.e||r.rate!==null))continue;const u=r.cmd?0:(r.unk||0);if(u<bu){bu=u;best=m;if(u===0)break}}return best!==null?best:a[0]}
-function dbl(c){const D={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9};return c.replace(/\b(double|triple)\s+(zero|one|two|three|four|five|six|seven|eight|nine|\d)\b/g,(m,k,d)=>String(/\d/.test(d)?d:D[d]).repeat(k==='double'?2:3))}
 function ord(c){const O={first:'one',second:'two',third:'three',fourth:'four',fifth:'five',sixth:'six',seventh:'seven',eighth:'eight',ninth:'nine',tenth:'ten'};return c.replace(/\b(\d+)(?:st|nd|rd|th)\b/g,'$1').replace(/\b(first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth)\b/g,m=>O[m])}
-const FILL=new Set(['gst','to','from','on','of','the','is','what','calculate','and','a','please','for','total','amount','rupees','rupee','rs','at','in','equals','equal','answer','it','then','now']);
-function voiceParse0(raw){
+function pickBest(a){for(const m of a){const r=voiceParse(m);if(r.cmd||r.e||r.rate!==null)return m}return a[0]}
+function voiceParse(raw){
  const c=raw.trim().toLowerCase().replace(/[.!]+$/,'');
  if(/^(clear|all clear|reset|cancel)$/.test(c))return{cmd:'AC'};
  if(/^(delete|backspace|back|undo)$/.test(c))return{cmd:'\u232b'};
  if(/^(equals?|calculate|result|answer|total)$/.test(c))return{cmd:'='};
- let t=' '+fixV(dbl(ord(glue(c)))).replace(/(\d),(?=\d{3})/g,'$1').replace(/[\u20b9$]/g,' ')
+ let t=' '+fixV(ord(glue(c))).replace(/(\d),(?=\d{3})/g,'$1').replace(/[\u20b9$]/g,' ')
   .replace(/\b(to the power of|raised to the power|raised to|power)\b/g,' ^ ')
   .replace(/\b(multiplied by|multiply by|multiply|times|into|cross|x)\b/g,' * ')
   .replace(/\b(divided by|divide by|divide|divided|over)\b/g,' / ')
@@ -482,12 +479,11 @@ function voiceParse0(raw){
  s=s.replace(/(\d+(?:\.\d+)?)\s*%\s*of\s*(\d+(?:\.\d+)?)/g,'( $2 * $1 / 100 )');
  let sign=1,rate=null;
  for(const re of [/([+\-])?\s*(\d+(?:\.\d+)?)\s*%?\s*gst/,/([+\-])?\s*gst\s*(?:at|to)?\s*(\d+(?:\.\d+)?)\s*%?/]){const m=s.match(re);if(m){sign=m[1]==='-'?-1:1;rate=parseFloat(m[2]);s=s.replace(m[0],' ');break}}
- let e='',unk=0;for(const tk of s.split(/\s+/).filter(Boolean)){if(!/^[0-9.+\-*/^()%]+$/.test(tk)){if(!FILL.has(tk))unk++;continue}if(/^\d/.test(tk)&&/\d$/.test(e))e+='+';e+=tk}
- e=e.replace(/--+/g,'-').replace(/[+\-*/^](?=[+*/^])/g,'').replace(/^[*/^]+/,'');
+ let e='';for(const tk of s.split(/\s+/).filter(x=>/^[0-9.+\-*/^()%]+$/.test(x))){if(/^\d/.test(tk)&&/\d$/.test(e))e+='+';e+=tk}
+ e=e.replace(/--+/g,'-').replace(/[+\-*/^](?=[+*/^])/g,'');
  for(let k=0;k<6&&e.indexOf('%')>=0;k++){const i=e.indexOf('%'),m=e.slice(0,i).match(/^(.*[+\-*/^(])?(\d+(?:\.\d+)?)$/);if(!m)return{e:'',rate,sign};const n=parseFloat(m[2]),left=m[1]||'';const v=/[+\-]$/.test(left)?ev(left.slice(0,-1))*n/100:n/100;e=left+v.toFixed(8).replace(/\.?0+$/,'')+e.slice(i+1)}
  if(rate!==null)e=e.replace(/[+\-*/^]+$/,'');
- return{e,rate,sign,unk}}
-const _vpc=new Map();function voiceParse(raw){let r=_vpc.get(raw);if(!r){r=voiceParse0(raw);if(_vpc.size>150)_vpc.clear();_vpc.set(raw,r)}return r}
+ return{e,rate,sign}}
 
 let vBF=false;
 function vStartUtt(){if(vBase===null){vBase=expr;vBF=fresh}}
@@ -498,7 +494,6 @@ function applyVoice(raw,live){
  let e=r.e;
  if(!e&&r.rate===null){if(!live)toast('Could not understand: '+raw);return}
  if(!e)e=bx;
- else if(!bx){const t2=e.replace(/^[+*/^]+/,'');if(t2)e=t2}
  else if(bx){
   if(/^[+*/^]/.test(e)||(/^-/.test(e)&&r.rate===null))e=bx.replace(/[+\-*/^]+$/,'')+e;
   else if(!bf)e=/[+\-*/^(]$/.test(bx)?bx+e:bx+'+'+e}
@@ -512,16 +507,9 @@ const vCap=()=>window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plug
 let _cT=0;function capSet(t){const c=$('cap');if(!c)return;c.classList.add('show');$('capt').textContent=t||'Listening\u2026';clearTimeout(_cT);if(t)_cT=setTimeout(()=>{if(vOn)$('capt').textContent='Listening\u2026'},3000)}
 function capHide(){clearTimeout(_cT);const c=$('cap');if(c)c.classList.remove('show')}
 function vBtn(on){const b=document.querySelector('[data-act="mic"]');if(b)b.classList.toggle('rec',on);if(on)capSet('');else capHide()}
-let vLastStart=0,vBusyAt=0;
-function vStartRetry(CP,n){vLastStart=Date.now();try{CP.start(vOpts).catch(()=>{if(vOn&&n<14)setTimeout(()=>{if(vOn)vStartRetry(CP,n+1)},130)})}catch(e){}}
-async function vKick(force){
- if(!vOn)return;const CP=vCap();if(!CP)return;const now=Date.now();
- if(force!==true&&(now-vLastStart<1200||now-vAt<1500))return;
- if(vBusy&&now-vBusyAt<800)return;
- vBusy=true;vBusyAt=now;
- try{let l=false;
-  if(force!==true){try{const st=await CP.isListening();l=!!(st&&st.listening)}catch(e){}}
-  if(vOn&&!l){vNew=true;vStartRetry(CP,0)}}catch(e){}
+async function vKick(){if(!vOn||vBusy)return;const CP=vCap();if(!CP)return;vBusy=true;
+ try{let l=false;try{const st=await CP.isListening();l=!!(st&&st.listening)}catch(e){}
+  if(vOn&&!l){vNew=true;await Promise.race([CP.start(vOpts),new Promise(r=>setTimeout(r,2000))])}}catch(e){}
  vBusy=false}
 async function voiceStop(msg){const CP=vCap();vOn=false;clearInterval(vTimer);vBtn(false);vLast='';vBase=null;try{if(vRc){vRc.stop();vRc=null}}catch(e){}try{if(CP){await CP.stop();await CP.removeAllListeners()}}catch(e){}if(msg)toast(msg)}
 async function voice(){
@@ -532,20 +520,20 @@ async function voice(){
    const av=await CP.available();if(!av.available){toast('Voice input is not available on this phone');return}
    let p=await CP.checkPermissions();if(p.speechRecognition!=='granted'){p=await CP.requestPermissions();if(p.speechRecognition!=='granted'){toast('Microphone is blocked. Open phone Settings > Apps > Smart GST Calc > Permissions and allow Microphone.',5000);return}}
    await CP.removeAllListeners();
-   await CP.addListener('partialResults',d=>{if(!d||!d.matches||!d.matches[0])return;const m0=d.matches[0],m=(d.matches.length>1&&(voiceParse(m0).unk||0)>0)?pickBest(d.matches):m0,nz=x=>x.toLowerCase().replace(/[^a-z0-9]/g,''),nm=nz(m),now=Date.now();
+   await CP.addListener('partialResults',d=>{if(!d||!d.matches||!d.matches[0])return;const m=d.matches[0],nz=x=>x.toLowerCase().replace(/[^a-z0-9]/g,''),nm=nz(m),now=Date.now();
     const a1=voiceParse(m).e,a0=vLast?voiceParse(vLast).e:'',ext=(nm.length>vTxt.length&&nm.startsWith(vTxt))||(a0&&a1&&a1.length>a0.length&&a1.startsWith(a0)),same=nm===vTxt||(a0&&a1&&a1===a0);
     if(vNew&&vTxt&&((now-vAt<3500&&ext)||(now-vAt<1500&&same)))vNew=false;
     if(vNew||vBase===null){vBase=expr;vBF=fresh;vNew=false;vLast='';vFinalDone=''}
     if(vLast&&nm!==nz(vLast)&&nz(vLast).startsWith(nm))return;
     vTxt=nm;vAt=now;vLast=m;vAlts=d.matches;applyVoice(m,true);capSet(m)});
-   await CP.addListener('listeningState',d=>{if(!d)return;if(d.status==='started')vNew=true;if(d.status==='stopped'){if(vLast&&vLast!==vFinalDone){const t=pickBest([vLast,...vAlts.filter(x=>x!==vLast)]);vFinalDone=vLast;applyVoice(t)}if(vOn)setTimeout(()=>vKick(true),30)}});
+   await CP.addListener('listeningState',d=>{if(!d)return;if(d.status==='started')vNew=true;if(d.status==='stopped'){if(vLast&&vLast!==vFinalDone){const t=pickBest([vLast,...vAlts.filter(x=>x!==vLast)]);vFinalDone=vLast;applyVoice(t)}if(vOn)setTimeout(vKick,250)}});
    vOn=true;vNew=true;vTxt='';vBusy=false;vBtn(true);toast('Listening\u2026 tap the mic again to stop',2500);
-   clearInterval(vTimer);vTimer=setInterval(vKick,500);vKick(true)
+   clearInterval(vTimer);vTimer=setInterval(vKick,700);vKick()
   }else{
    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
    if(!SR){const nat=window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform();toast(nat?'Voice plug-in missing. Update package.json and android.yml in GitHub, then rebuild.':'Voice input is not supported in this browser',5000);return}
    const rc=new SR();vRc=rc;rc.lang='en-IN';rc.continuous=true;rc.interimResults=true;rc.maxAlternatives=5;
-   rc.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){const q=e.results[i],tx=pickBest(Array.from(q,a=>a.transcript));if(q.isFinal){applyVoice(tx);vBase=null}else{vStartUtt();applyVoice(tx,true);capSet(tx)}}};
+   rc.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){const q=e.results[i],tx=pickBest(Array.from(q,a=>a.transcript));if(q.isFinal){applyVoice(tx);vBase=null}else{vStartUtt();applyVoice(tx,true)}}};
    rc.onerror=e=>{if(e.error==='no-speech'||e.error==='aborted')return;vOn=false;vBtn(false);toast(e.error==='not-allowed'?'Microphone is blocked. Allow it in phone Settings > Apps > Permissions.':'Voice error: '+e.error,4000)};
    rc.onend=()=>{if(vOn&&vRc===rc){setTimeout(()=>{if(vOn&&vRc===rc){try{rc.start()}catch(x){}}},200)}else vBtn(false)};
    vOn=true;vBtn(true);toast('Listening\u2026 tap the mic again to stop',2500);rc.start()}

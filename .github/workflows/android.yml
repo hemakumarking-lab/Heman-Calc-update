@@ -49,8 +49,19 @@ jobs:
 
       - name: Set app name, vibration and microphone
         run: |
-          sed -i "s/Hemans Calc/Heman’s Calc/g" android/app/src/main/res/values/strings.xml
-          sed -i 's#</manifest>#  <uses-permission android:name="android.permission.RECORD_AUDIO" />\n</manifest>#' android/app/src/main/AndroidManifest.xml
+          STRINGS_FILE=$(find android -name "strings.xml" -path "*/values/strings.xml" | head -n 1)
+          if [ -n "$STRINGS_FILE" ]; then
+            sed -i "s/Hemans Calc/Heman’s Calc/g" "$STRINGS_FILE"
+          else
+            echo "strings.xml not found under android/; skipping app name update"
+          fi
+
+          MANIFEST_FILE=$(find android -name "AndroidManifest.xml" -path "*/src/main/AndroidManifest.xml" | head -n 1)
+          if [ -n "$MANIFEST_FILE" ]; then
+            sed -i 's#</manifest>#  <uses-permission android:name="android.permission.RECORD_AUDIO" />\n</manifest>#' "$MANIFEST_FILE"
+          else
+            echo "AndroidManifest.xml not found under android/; skipping permission update"
+          fi
 
       - name: Copy web files into the app
         run: npx cap sync android
@@ -58,4 +69,11 @@ jobs:
       - name: Build debug APK
         working-directory: android
         run: |
-          chmod +
+          chmod +x gradlew
+          ./gradlew assembleDebug -PbumpedCode=true
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-debug
+          path: android/app/build/outputs/apk/debug/app-debug.apk

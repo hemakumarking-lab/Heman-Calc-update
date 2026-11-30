@@ -1,0 +1,2 @@
+versionCode = currentCode
+versionName = versionProps.getProperty(V 1.0.0.0) ?: "1.0.$currentCode"

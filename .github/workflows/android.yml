@@ -38,10 +38,11 @@ jobs:
 
       - name: Create Android project
         run: |
-          if [ ! -d "android" ]; then
+          if [ ! -f "android/build.gradle" ] && [ ! -f "android/build.gradle.kts" ] && [ ! -f "android/settings.gradle" ] && [ ! -f "android/settings.gradle.kts" ]; then
+            rm -rf android
             npx cap add android
           else
-            echo "android platform already exists; skipping cap add"
+            echo "Valid Gradle Android project already exists; skipping cap add"
           fi
 
       - name: Generate app icons

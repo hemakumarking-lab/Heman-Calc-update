@@ -34,9 +34,14 @@ jobs:
           cp node_modules/@fontsource/poppins/files/poppins-latin-{400,500,600}-normal.woff2 www/fonts/
           cp node_modules/@fontsource/outfit/files/outfit-latin-{400,500}-normal.woff2 www/fonts/
 
-      - name: Create Android project
-        run: npx cap add android
-
+          - name: Create Android project
+      run: |
+        if [ ! -d "android" ]; then
+          npx cap add android
+        else
+          echo "android platform already exists; skipping cap add"
+        fi
+        
       - name: Generate app icons
         run: npx capacitor-assets generate --android
 

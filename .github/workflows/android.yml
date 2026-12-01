@@ -141,12 +141,27 @@ jobs:
             echo "${{ secrets.SIGNING_KEY_BASE64 }}" | base64 -d > android/app/heman-calc-ci.jks
           fi
 
+      - name: Force versionCode and versionName in Gradle files
+        run: |
+          CODE=$((1000 + ${{ github.run_number }}))
+          NAME="1.0.${{ github.run_number }}"
+          echo "Target versionCode=$CODE versionName=$NAME"
+          for GF in android/app/build.gradle.kts android/app/build.gradle; do
+            if [ -f "$GF" ]; then
+              echo "Patching $GF"
+              sed -i -E "s/versionCode\s*=\s*[^[:space:]]+/versionCode = $CODE/g" "$GF"
+              sed -i -E "s/versionCode\s+[0-9]+/versionCode $CODE/g" "$GF"
+              sed -i -E "s/versionName\s*=\s*\"[^\"]*\"/versionName = \"$NAME\"/g" "$GF"
+              sed -i -E "s/versionName\s+\"[^\"]*\"/versionName \"$NAME\"/g" "$GF"
+              grep -n -E "versionCode|versionName" "$GF" || true
+            fi
+          done
+
       - name: Build debug APK
         working-directory: android
         run: |
           CODE=$((1000 + ${{ github.run_number }}))
           NAME="1.0.${{ github.run_number }}"
-          echo "Building APK with versionCode=$CODE and versionName=$NAME"
           if [ ! -f "gradlew" ]; then
             gradle wrapper --gradle-version 8.7 || true
           fi
@@ -157,6 +172,15 @@ jobs:
             -PandroidStorePassword="${{ secrets.SIGNING_STORE_PASSWORD }}" \
             -PandroidKeyAlias="${{ secrets.SIGNING_KEY_ALIAS }}" \
             -PandroidKeyPassword="${{ secrets.SIGNING_KEY_PASSWORD }}"
+
+      - name: Inspect built APK version
+        run: |
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          ls -lh "$APK"
+          AAPT=$(find "$ANDROID_HOME/build-tools" -name "aapt" 2>/dev/null | sort -V | tail -n 1)
+          if [ -n "$AAPT" ]; then
+            "$AAPT" dump badging "$APK" | head -n 5
+          fi
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4

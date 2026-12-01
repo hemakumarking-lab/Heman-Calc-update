@@ -1,5 +1,13 @@
 {
   "appId": "com.heman.calc",
   "appName": "Smart Calc",
-  "webDir": "www"
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "SpeechRecognition": {
+      "popup": false
+    }
+  }
 }

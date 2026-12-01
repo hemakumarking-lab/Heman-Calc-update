@@ -45,6 +45,69 @@ jobs:
             echo "Valid Gradle Android project already exists; skipping cap add"
           fi
 
+      - name: Configure native edge-swipe back handler in MainActivity
+        run: |
+          MAIN_DIR="android/app/src/main/java/com/heman/calc"
+          mkdir -p "$MAIN_DIR"
+          rm -f "$MAIN_DIR/MainActivity.kt"
+          cat << 'EOF' > "$MAIN_DIR/MainActivity.java"
+          package com.heman.calc;
+
+          import android.os.Build;
+          import android.os.Bundle;
+          import android.window.OnBackInvokedCallback;
+          import android.window.OnBackInvokedDispatcher;
+          import androidx.activity.OnBackPressedCallback;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              private void handleWebBack(Runnable fallbackExit) {
+                  if (getBridge() != null && getBridge().getWebView() != null) {
+                      getBridge().getWebView().evaluateJavascript(
+                          "(function(){" +
+                          "  var ov=document.getElementById('ov');" +
+                          "  if(ov && ov.classList.contains('show')){ close(true); return 'closed'; }" +
+                          "  var tr=document.getElementById('tour');" +
+                          "  if(tr && tr.classList.contains('show')){ tourClose(true); return 'closed'; }" +
+                          "  return 'exit';" +
+                          "})()",
+                          result -> {
+                              if (!"\"closed\"".equals(result)) {
+                                  fallbackExit.run();
+                              }
+                          }
+                      );
+                  } else {
+                      fallbackExit.run();
+                  }
+              }
+
+              @Override
+              protected void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+
+                  final OnBackPressedCallback callback = new OnBackPressedCallback(true) {
+                      @Override
+                      public void handleOnBackPressed() {
+                          handleWebBack(() -> {
+                              setEnabled(false);
+                              getOnBackPressedDispatcher().onBackPressed();
+                              setEnabled(true);
+                          });
+                      }
+                  };
+                  getOnBackPressedDispatcher().addCallback(this, callback);
+
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                      getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                          OnBackInvokedDispatcher.PRIORITY_DEFAULT,
+                          () -> handleWebBack(this::finish)
+                      );
+                  }
+              }
+          }
+          EOF
+
       - name: Generate app icons
         run: npx capacitor-assets generate --android
 
@@ -75,21 +138,8 @@ jobs:
 
       - name: Prepare signing keystore
         run: |
-          PASS="${{ secrets.KEYSTORE_PASSWORD }}"
-          if [ -z "$PASS" ]; then
-            PASS="SmartGstCalcDefaultKey2026"
-          fi
-          echo "CI_STORE_PASS=$PASS" >> $GITHUB_ENV
-
           if [ -n "${{ secrets.SIGNING_KEY_BASE64 }}" ]; then
             echo "${{ secrets.SIGNING_KEY_BASE64 }}" | base64 -d > android/app/heman-calc-ci.jks
-          else
-            keytool -genkeypair -noprompt \
-              -keystore android/app/heman-calc-ci.jks \
-              -alias calc_key \
-              -keyalg RSA -keysize 2048 -validity 10000 \
-              -storepass "$PASS" -keypass "$PASS" \
-              -dname "CN=Heman, OU=App, O=SmartGSTCalc, L=Chennai, ST=TN, C=IN"
           fi
 
       - name: Build debug APK
@@ -102,9 +152,9 @@ jobs:
           ./gradlew assembleDebug \
             -PversionCode=${{ github.run_number }} \
             -PversionName="1.0.${{ github.run_number }}" \
-            -PandroidStorePassword="$CI_STORE_PASS" \
-            -PandroidKeyAlias="${{ secrets.SIGNING_KEY_ALIAS || 'calc_key' }}" \
-            -PandroidKeyPassword="${{ secrets.SIGNING_KEY_PASSWORD || env.CI_STORE_PASS }}"
+            -PandroidStorePassword="${{ secrets.SIGNING_STORE_PASSWORD }}" \
+            -PandroidKeyAlias="${{ secrets.SIGNING_KEY_ALIAS }}" \
+            -PandroidKeyPassword="${{ secrets.SIGNING_KEY_PASSWORD }}"
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4

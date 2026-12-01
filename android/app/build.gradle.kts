@@ -11,12 +11,7 @@ if (versionPropsFile.canRead()) {
     versionPropsFile.inputStream().use { versionProps.load(it) }
 }
 
-var currentCode = versionProps.getProperty("VERSION_CODE")?.toIntOrNull() ?: 1
-val bumpCode = project.findProperty("bumpedCode")?.toString()?.toBoolean() ?: false
-if (bumpCode) {
-    currentCode += 1
-}
-
+val baseCode = versionProps.getProperty("VERSION_CODE")?.toIntOrNull() ?: 1001
 val ciVersionCode = project.findProperty("versionCode")?.toString()?.toIntOrNull()
 val ciVersionName = project.findProperty("versionName")?.toString()
 val currentName = versionProps.getProperty("VERSION_NAME") ?: "1.0.0"
@@ -34,7 +29,7 @@ android {
         applicationId = "com.heman.calc"
         minSdk = 23
         targetSdk = 35
-        versionCode = ciVersionCode ?: currentCode
+        versionCode = ciVersionCode ?: baseCode
         versionName = ciVersionName ?: currentName
     }
 

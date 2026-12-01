@@ -64,6 +64,15 @@ jobs:
             echo "AndroidManifest.xml not found under android/; skipping permission update"
           fi
 
+      - name: Inject app version into web files
+        run: |
+          APP_VERSION="v1.0.${{ github.run_number }}"
+          for f in index.html www/index.html src/index.html; do
+            if [ -f "$f" ]; then
+              sed -i "s/v1\.0\.[0-9a-zA-Z.-]*/$APP_VERSION/g" "$f"
+            fi
+          done
+
       - name: Copy web files into the app
         run: npx cap sync android
 
@@ -75,9 +84,9 @@ jobs:
           fi
           if [ -f "gradlew" ]; then
             chmod +x gradlew
-            ./gradlew assembleDebug -PbumpedCode=true
+            ./gradlew assembleDebug -PbumpedCode=true -PversionCode=${{ github.run_number }} -PversionName="1.0.${{ github.run_number }}"
           else
-            gradle assembleDebug -PbumpedCode=true
+            gradle assembleDebug -PbumpedCode=true -PversionCode=${{ github.run_number }} -PversionName="1.0.${{ github.run_number }}"
           fi
 
       - name: Upload debug APK

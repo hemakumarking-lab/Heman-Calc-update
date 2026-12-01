@@ -15,13 +15,16 @@ var currentCode = versionProps.getProperty("VERSION_CODE")?.toIntOrNull() ?: 1
 val bumpCode = project.findProperty("bumpedCode")?.toString()?.toBoolean() ?: false
 if (bumpCode) {
     currentCode += 1
-    versionProps.setProperty("VERSION_CODE", currentCode.toString())
-    versionPropsFile.outputStream().use { versionProps.store(it, null) }
 }
 
 val ciVersionCode = project.findProperty("versionCode")?.toString()?.toIntOrNull()
 val ciVersionName = project.findProperty("versionName")?.toString()
 val currentName = versionProps.getProperty("VERSION_NAME") ?: "1.0.0"
+
+val keystoreFile = rootProject.file("app/heman-calc-ci.jks")
+val storePasswordProp = project.findProperty("androidStorePassword")?.toString()
+val keyAliasProp = project.findProperty("androidKeyAlias")?.toString()
+val keyPasswordProp = project.findProperty("androidKeyPassword")?.toString()
 
 android {
     namespace = "com.heman.calc"
@@ -35,8 +38,34 @@ android {
         versionName = ciVersionName ?: currentName
     }
 
+    signingConfigs {
+        create("ci") {
+            if (
+                keystoreFile.exists() &&
+                !storePasswordProp.isNullOrBlank() &&
+                !keyAliasProp.isNullOrBlank() &&
+                !keyPasswordProp.isNullOrBlank()
+            ) {
+                storeFile = keystoreFile
+                storePassword = storePasswordProp
+                keyAlias = keyAliasProp
+                keyPassword = keyPasswordProp
+            }
+        }
+    }
+
     buildTypes {
+        getByName("debug") {
+            val ciConfig = signingConfigs.findByName("ci")
+            if (ciConfig?.storeFile != null) {
+                signingConfig = ciConfig
+            }
+        }
         release {
+            val ciConfig = signingConfigs.findByName("ci")
+            if (ciConfig?.storeFile != null) {
+                signingConfig = ciConfig
+            }
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),

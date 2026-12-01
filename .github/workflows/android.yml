@@ -76,18 +76,25 @@ jobs:
       - name: Copy web files into the app
         run: npx cap sync android
 
+      - name: Decode signing keystore
+        if: ${{ secrets.SIGNING_KEY_BASE64 != '' }}
+        run: |
+          echo "${{ secrets.SIGNING_KEY_BASE64 }}" | base64 -d > android/app/heman-calc-ci.jks
+
       - name: Build debug APK
         working-directory: android
         run: |
           if [ ! -f "gradlew" ]; then
             gradle wrapper --gradle-version 8.7 || true
           fi
-          if [ -f "gradlew" ]; then
-            chmod +x gradlew
-            ./gradlew assembleDebug -PbumpedCode=true -PversionCode=${{ github.run_number }} -PversionName="1.0.${{ github.run_number }}"
-          else
-            gradle assembleDebug -PbumpedCode=true -PversionCode=${{ github.run_number }} -PversionName="1.0.${{ github.run_number }}"
-          fi
+          chmod +x gradlew
+          ./gradlew assembleDebug \
+            -PbumpedCode=true \
+            -PversionCode=${{ github.run_number }} \
+            -PversionName="1.0.${{ github.run_number }}" \
+            -PandroidStorePassword="${{ secrets.SIGNING_STORE_PASSWORD }}" \
+            -PandroidKeyAlias="${{ secrets.SIGNING_KEY_ALIAS }}" \
+            -PandroidKeyPassword="${{ secrets.SIGNING_KEY_PASSWORD }}"
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4

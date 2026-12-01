@@ -53,15 +53,12 @@ jobs:
           STRINGS_FILE=$(find android -name "strings.xml" -path "*/values/strings.xml" | head -n 1)
           if [ -n "$STRINGS_FILE" ]; then
             sed -i "s/Hemans Calc/Heman’s Calc/g" "$STRINGS_FILE"
-          else
-            echo "strings.xml not found under android/; skipping app name update"
           fi
 
           MANIFEST_FILE=$(find android -name "AndroidManifest.xml" -path "*/src/main/AndroidManifest.xml" | head -n 1)
           if [ -n "$MANIFEST_FILE" ]; then
-            sed -i 's#</manifest>#  <uses-permission android:name="android.permission.RECORD_AUDIO" />\n</manifest>#' "$MANIFEST_FILE"
-          else
-            echo "AndroidManifest.xml not found under android/; skipping permission update"
+            grep -q "android.permission.RECORD_AUDIO" "$MANIFEST_FILE" || \
+              sed -i 's#</manifest>#  <uses-permission android:name="android.permission.RECORD_AUDIO" />\n</manifest>#' "$MANIFEST_FILE"
           fi
 
       - name: Inject app version into web files
@@ -76,10 +73,24 @@ jobs:
       - name: Copy web files into the app
         run: npx cap sync android
 
-      - name: Decode signing keystore
-        if: ${{ secrets.SIGNING_KEY_BASE64 != '' }}
+      - name: Prepare signing keystore
         run: |
-          echo "${{ secrets.SIGNING_KEY_BASE64 }}" | base64 -d > android/app/heman-calc-ci.jks
+          PASS="${{ secrets.KEYSTORE_PASSWORD }}"
+          if [ -z "$PASS" ]; then
+            PASS="SmartGstCalcDefaultKey2026"
+          fi
+          echo "CI_STORE_PASS=$PASS" >> $GITHUB_ENV
+
+          if [ -n "${{ secrets.SIGNING_KEY_BASE64 }}" ]; then
+            echo "${{ secrets.SIGNING_KEY_BASE64 }}" | base64 -d > android/app/heman-calc-ci.jks
+          else
+            keytool -genkeypair -noprompt \
+              -keystore android/app/heman-calc-ci.jks \
+              -alias calc_key \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass "$PASS" -keypass "$PASS" \
+              -dname "CN=Heman, OU=App, O=SmartGSTCalc, L=Chennai, ST=TN, C=IN"
+          fi
 
       - name: Build debug APK
         working-directory: android
@@ -89,12 +100,11 @@ jobs:
           fi
           chmod +x gradlew
           ./gradlew assembleDebug \
-            -PbumpedCode=true \
             -PversionCode=${{ github.run_number }} \
             -PversionName="1.0.${{ github.run_number }}" \
-            -PandroidStorePassword="${{ secrets.SIGNING_STORE_PASSWORD }}" \
-            -PandroidKeyAlias="${{ secrets.SIGNING_KEY_ALIAS }}" \
-            -PandroidKeyPassword="${{ secrets.SIGNING_KEY_PASSWORD }}"
+            -PandroidStorePassword="$CI_STORE_PASS" \
+            -PandroidKeyAlias="${{ secrets.SIGNING_KEY_ALIAS || 'calc_key' }}" \
+            -PandroidKeyPassword="${{ secrets.SIGNING_KEY_PASSWORD || env.CI_STORE_PASS }}"
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4

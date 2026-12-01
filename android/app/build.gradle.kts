@@ -11,10 +11,12 @@ if (versionPropsFile.canRead()) {
     versionPropsFile.inputStream().use { versionProps.load(it) }
 }
 
-val baseCode = versionProps.getProperty("VERSION_CODE")?.toIntOrNull() ?: 1001
-val ciVersionCode = project.findProperty("versionCode")?.toString()?.toIntOrNull()
-val ciVersionName = project.findProperty("versionName")?.toString()
-val currentName = versionProps.getProperty("VERSION_NAME") ?: "1.0.0"
+val propVersionCode = project.findProperty("versionCode")?.toString()?.toIntOrNull()
+val propVersionName = project.findProperty("versionName")?.toString()?.takeIf { it.isNotBlank() }
+
+val propsFileCode = versionProps.getProperty("VERSION_CODE")?.toIntOrNull() ?: 1
+val fallbackCode = if (propsFileCode > 1) propsFileCode else 1001
+val fallbackName = versionProps.getProperty("VERSION_NAME")?.takeIf { it.isNotBlank() } ?: "1.0.0"
 
 val keystoreFile = rootProject.file("app/heman-calc-ci.jks")
 val storePasswordProp = project.findProperty("androidStorePassword")?.toString()
@@ -29,8 +31,8 @@ android {
         applicationId = "com.heman.calc"
         minSdk = 23
         targetSdk = 35
-        versionCode = ciVersionCode ?: baseCode
-        versionName = ciVersionName ?: currentName
+        versionCode = propVersionCode ?: fallbackCode
+        versionName = propVersionName ?: fallbackName
     }
 
     signingConfigs {

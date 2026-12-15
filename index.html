@@ -50,6 +50,10 @@
 .swipe-keys i{font-style:normal;text-align:center;padding:8px 2px;border-radius:9px;background:var(--sheet);color:var(--blue);font-weight:600}
 .swipe-arrow{display:flex;flex-direction:column;align-items:center;gap:7px;font-size:30px;font-weight:700;color:var(--blue);text-align:center}
 .swipe-arrow b{font:700 9px Poppins,system-ui,sans-serif;letter-spacing:.08em;max-width:75px}
+
+#keys.gesture-swiping,#skeys.gesture-swiping{transform:none!important;transition:none!important;will-change:auto;touch-action:none}
+#keys.gesture-swiping button,#skeys.gesture-swiping button{transform:none!important;transition:none!important;animation:none!important}
+#keys,#skeys{overscroll-behavior:contain;touch-action:none}
 </style>
 <style>
  :root{
@@ -1328,7 +1332,7 @@ function open(html){
 }
 function close(fromPop){
   document.querySelectorAll('.bar .mode-pill,.bar .tools-pill').forEach(x=>x.classList.remove('active'));
-  document.querySelectorAll('.bar .mode-pill[data-act="standard"]').forEach(x=>x.classList.add('active'));
+  document.querySelectorAll('.bar .mode-pill').forEach(x=>x.classList.toggle('active',true));
   $('ov').classList.remove('show');
   if(_sheetPushed){
     _sheetPushed=false;
@@ -1949,58 +1953,71 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&vOn)voiceS
 function setToolbarSelection(selection){
   document.querySelectorAll('.bar .mode-pill,.bar .tools-pill').forEach(x=>x.classList.toggle('active',x.dataset.act===(selection==='scientific'?'standard':selection)));
 }
-function syncModeForOrientation(showToast=false){
-  const landscape=window.matchMedia('(orientation: landscape)').matches;
+function paintMode(scientific){
+  document.body.classList.toggle('scientific-mode',!!scientific);
   document.querySelectorAll('.bar .mode-pill').forEach(x=>{
-    x.textContent=landscape?'SCIENTIFIC':'STANDARD';
-    x.setAttribute('aria-label',landscape?'Scientific calculator active':'Standard calculator active');
+    x.textContent=scientific?'SCIENTIFIC':'STANDARD';
+    x.setAttribute('aria-label',scientific?'Scientific calculator active':'Standard calculator active');
   });
-  document.body.classList.toggle('scientific-mode',landscape);
-  if(landscape){setToolbarSelection('scientific');srender()}
-  else{setToolbarSelection('standard');render()}
-  if(showToast)toast(landscape?'Scientific calculator':'Standard calculator');
+  setToolbarSelection(scientific?'scientific':'standard');
+  if(scientific)srender();else render();
 }
-setToolbarSelection('standard');
-document.body.classList.remove('scientific-mode');
+function requestOrientation(mode){
+  try{
+    const orientation=screen.orientation;
+    if(orientation&&typeof orientation.lock==='function'){
+      return orientation.lock(mode).then(()=>true).catch(err=>{
+        console.warn('Orientation lock was not accepted:',err);
+        return false;
+      });
+    }
+  }catch(err){console.warn('Orientation API unavailable:',err)}
+  return Promise.resolve(false);
+}
+function setScientificMode(on){
+  if(on){
+    requestOrientation('landscape').then(locked=>{
+      paintMode(true);
+      if(!locked&&!window.matchMedia('(orientation: landscape)').matches){
+        toast('Scientific mode opened. Rotate device if landscape is not supported by Android.');
+      }else toast('Scientific calculator');
+    });
+  }else{
+    requestOrientation('portrait').then(()=>{
+      paintMode(false);
+      toast('Standard calculator');
+    });
+  }
+}
+function syncModeForOrientation(){
+  // Follow real device orientation when the user rotates the device manually.
+  const landscape=window.matchMedia('(orientation: landscape)').matches;
+  paintMode(landscape);
+}
 document.querySelectorAll('.bar [data-act]').forEach(b=>{
   const src={share:'share',settings:'gear',history:'hist'}[b.dataset.act];
   if(!src)return;
   b.innerHTML=$(src).innerHTML;
 });
-function setScientificMode(on){
-  if(!on){
-    try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock()}catch(e){}
-    document.body.classList.remove('scientific-mode');
-    document.querySelectorAll('.bar .mode-pill').forEach(x=>x.textContent='STANDARD');
-    setToolbarSelection('standard');render();toast('Standard calculator');return;
-  }
-  const activate=()=>{
-    document.body.classList.add('scientific-mode');
-    document.querySelectorAll('.bar .mode-pill').forEach(x=>x.textContent='SCIENTIFIC');
-    setToolbarSelection('scientific');srender();toast('Scientific calculator');
-  };
-  activate();
-  try{
-    if(screen.orientation&&screen.orientation.lock){
-      screen.orientation.lock('landscape').then(()=>activate()).catch(()=>toast('Rotate your phone to landscape for Scientific mode'));
-    }else{
-      toast('Rotate your phone to landscape for Scientific mode');
-    }
-  }catch(e){toast('Rotate your phone to landscape for Scientific mode')}
-}
-window.addEventListener('orientationchange',()=>setTimeout(()=>syncModeForOrientation(true),180));
-window.addEventListener('resize',()=>{clearTimeout(window.__modeResize);window.__modeResize=setTimeout(()=>syncModeForOrientation(false),140)});
-syncModeForOrientation(false);
+window.addEventListener('orientationchange',()=>setTimeout(syncModeForOrientation,220));
+window.addEventListener('resize',()=>{
+  clearTimeout(window.__modeResize);
+  window.__modeResize=setTimeout(syncModeForOrientation,220);
+});
+syncModeForOrientation();
 function otherCalculators(){
   setToolbarSelection('tools');
+  const inScientific=document.body.classList.contains('scientific-mode');
+  const modeTitle=inScientific?'Standard Calculator':'Scientific Calculator';
+  const modeDesc=inScientific?'Return to the standard GST calculator and keypad.':'Trigonometry, logarithms, powers, roots, brackets, memory, Ans and custom F formula.';
   open('<div class="tools-head"><div class="tools-eyebrow">HEMAN’S FINANCIAL SUITE</div><h2>Choose a calculator</h2><p class="tools-intro">Smart tools for everyday money decisions. Select a calculator to get started.</p></div>'+
     '<div class="tool-list">'+
-    '<button class="tool-card" id="openScientific"><span class="tool-icon">ƒx</span><span class="tool-copy"><strong>Scientific Calculator</strong><small>Trigonometry, logarithms, powers, roots, brackets, memory, Ans and custom F formula.</small></span><span class="tool-arrow">›</span></button>'+
+    '<button class="tool-card" id="openMode"><span class="tool-icon">'+(inScientific?'＋':'ƒx')+'</span><span class="tool-copy"><strong>'+modeTitle+'</strong><small>'+modeDesc+'</small></span><span class="tool-arrow">›</span></button>'+
     '<button class="tool-card" id="openEMI"><span class="tool-icon">₹</span><span class="tool-copy"><strong>EMI Calculator</strong><small>Plan loan repayments, monthly instalments and total interest.</small></span><span class="tool-arrow">›</span></button>'+
     '<button class="tool-card" id="openSIP"><span class="tool-icon">↗</span><span class="tool-copy"><strong>SIP Calculator</strong><small>Estimate investment growth, maturity value and expected gains.</small></span><span class="tool-arrow">›</span></button>'+
     '<button class="tool-card" id="openINT"><span class="tool-icon">％</span><span class="tool-copy"><strong>Interest Calculator</strong><small>Calculate simple or compound interest and total maturity amount.</small></span><span class="tool-arrow">›</span></button>'+
     '</div><div class="f"><button id="closeTools">Close</button></div>');
-  $('openScientific').onclick=()=>{close();setScientificMode(true)};
+  $('openMode').onclick=()=>{close();setScientificMode(!inScientific)};
   $('openEMI').onclick=()=>calculatorForm('emi');
   $('openSIP').onclick=()=>calculatorForm('sip');
   $('openINT').onclick=()=>calculatorForm('interest');
@@ -2041,7 +2058,7 @@ document.addEventListener('click',e=>{
   buzz(10);
   const a=b.dataset.act,land=matchMedia('(orientation:landscape) and (max-height:600px)').matches;
   if(a==='settings')settings();
-  else if(a==='standard'){if(window.matchMedia('(orientation: landscape)').matches){setScientificMode(true)}else{setScientificMode(false)}}
+  else if(a==='standard'){setScientificMode(!document.body.classList.contains('scientific-mode'))}
   else if(a==='tools')otherCalculators();
   else if(a==='share'){if(land)copyT($('sr').textContent.trim(),'Result copied');else $('share').click()}
   else if(a==='history')$('hist').click();
@@ -2050,25 +2067,48 @@ document.addEventListener('click',e=>{
 
 
 (function(){
-  function attachSwipeNavigation(root){
-    let startX=0,startY=0,eligible=false;
-    root.addEventListener('touchstart',e=>{
-      if(!e.touches||!e.touches.length||$('ov').classList.contains('show')||$('tour').classList.contains('show')){eligible=false;return}
-      const t=e.target;
-      if(t.closest('button,input,select,.sheet,[contenteditable="true"]')){eligible=false;return}
-      eligible=true;startX=e.touches[0].clientX;startY=e.touches[0].clientY;
+  let suppressKeyClickUntil=0;
+  function attachKeypadSwipe(keypad,historyDirection){
+    if(!keypad)return;
+    let startX=0,startY=0,tracking=false,moved=false;
+    keypad.style.touchAction='none';
+    keypad.style.overscrollBehavior='contain';
+    keypad.addEventListener('touchstart',e=>{
+      if(!e.touches||e.touches.length!==1||$('ov').classList.contains('show')||$('tour').classList.contains('show')){tracking=false;return}
+      tracking=true;moved=false;
+      startX=e.touches[0].clientX;startY=e.touches[0].clientY;
     },{passive:true});
-    root.addEventListener('touchend',e=>{
-      if(!eligible||!e.changedTouches||!e.changedTouches.length)return;
+    keypad.addEventListener('touchmove',e=>{
+      if(!tracking||!e.touches||!e.touches.length)return;
+      const dx=e.touches[0].clientX-startX,dy=e.touches[0].clientY-startY;
+      if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)*1.15){
+        moved=true;
+        keypad.classList.add('gesture-swiping');
+        if(e.cancelable)e.preventDefault();
+      }
+    },{passive:false});
+    keypad.addEventListener('touchend',e=>{
+      if(!tracking||!e.changedTouches||!e.changedTouches.length)return;
       const dx=e.changedTouches[0].clientX-startX,dy=e.changedTouches[0].clientY-startY;
-      eligible=false;
-      if(Math.abs(dy)<70||Math.abs(dy)<Math.abs(dx)*1.25)return;
+      tracking=false;
+      keypad.classList.remove('gesture-swiping');
+      if(!moved||Math.abs(dy)<65||Math.abs(dy)<Math.abs(dx)*1.25)return;
+      suppressKeyClickUntil=Date.now()+450;
+      e.stopPropagation();
       if(dy>0){$('hist').click();toast('Calculation history')}
       else{otherCalculators()}
     },{passive:true});
+    keypad.addEventListener('touchcancel',()=>{
+      tracking=false;keypad.classList.remove('gesture-swiping');
+    },{passive:true});
   }
-  attachSwipeNavigation($('app'));
-  attachSwipeNavigation($('sci'));
+  attachKeypadSwipe($('keys'));
+  attachKeypadSwipe($('skeys'));
+  document.addEventListener('click',e=>{
+    if(Date.now()<suppressKeyClickUntil&&e.target.closest('#keys button,#skeys button')){
+      e.preventDefault();e.stopImmediatePropagation();
+    }
+  },true);
 })();
 
 /* Physical keyboard support */

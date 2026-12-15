@@ -54,6 +54,14 @@
 #keys.gesture-swiping,#skeys.gesture-swiping{transform:none!important;transition:none!important;will-change:auto;touch-action:none}
 #keys.gesture-swiping button,#skeys.gesture-swiping button{transform:none!important;transition:none!important;animation:none!important}
 #keys,#skeys{overscroll-behavior:contain;touch-action:none}
+
+.rotate-dialog{text-align:center;padding:12px 4px 4px}
+.rotate-dialog-icon{width:64px;height:64px;margin:4px auto 16px;border-radius:20px;display:grid;place-items:center;background:var(--sheet);color:var(--blue);font-size:38px}
+.rotate-dialog h2{margin:0 0 10px;font-size:22px;color:var(--fg)}
+.rotate-dialog p{margin:0 auto 22px;max-width:340px;color:var(--sub);font-size:15px;line-height:1.55}
+.rotate-dialog .f{display:flex;gap:10px}
+.rotate-dialog .f button{flex:1;min-width:0}
+.rotate-dialog button:disabled{opacity:.75}
 </style>
 <style>
  :root{
@@ -431,6 +439,62 @@ body:not(.scientific-mode) #sci{display:none}
 #skeys button.fn{font-size:17px;color:var(--fg)}
 #skeys button.on{background:var(--sel)}
 #skeys button.gap{margin-left:10px}
+
+/* Premium motion pass: calm, deliberate transitions; no glitter, shimmer or pulsing effects. */
+:root{
+  --ease-out:cubic-bezier(.22,.61,.36,1);
+  --ease-spring:cubic-bezier(.2,.75,.25,1);
+  --ease-snappy:cubic-bezier(.2,.65,.3,1);
+}
+button,.bar,.row,.sheet,.tool-card,#ov,#toast,#editMenu,#sc,#keys,#skeys,
+input,select,.mode-pill,.tools-pill,.row b{
+  transition-timing-function:var(--ease-out)!important;
+}
+#keys button,#skeys button,#sc button,.bar button,.tool-card,.f button,
+.sheet .pill,#editMenu button{
+  transition:
+    transform .18s var(--ease-snappy),
+    background-color .22s var(--ease-out),
+    color .22s var(--ease-out),
+    border-color .22s var(--ease-out),
+    box-shadow .22s var(--ease-out),
+    opacity .2s var(--ease-out)!important;
+}
+#keys button:active,#skeys button:active,#sc button:active,
+.bar button:active,.tool-card:active,.f button:active{
+  transform:scale(.975);
+}
+#keys button.empty:hover{transform:none!important}
+.rp{display:none!important}
+.res-pop{animation:none!important}
+#tour .orb,#tour .sk,#tour .fc,#tour .ph,
+#tour .ph span,#tour .wv i,#tour .wv2 i,
+#tour .vt,#tour .tip,#tour .wm{
+  animation:none!important;
+}
+#tour .tip{opacity:1;transform:none}
+#tour .ph{transform:none}
+#tour .ph .g1{opacity:1}
+#tour .ph .g2{opacity:0}
+#tour .stg,#tour .tb,#tour .tf button{
+  transition:background-color .24s var(--ease-out),
+    border-color .24s var(--ease-out),
+    color .24s var(--ease-out),
+    opacity .22s var(--ease-out),
+    transform .22s var(--ease-out),
+    box-shadow .24s var(--ease-out)!important;
+}
+.bar{box-shadow:0 5px 18px rgba(20,55,44,.07)}
+.sheet{box-shadow:0 16px 44px rgba(0,0,0,.14)}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    scroll-behavior:auto!important;
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.01ms!important;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -741,14 +805,10 @@ function renderNow(){
 
   let wrapped=wrapExprTokens(rawDisp,baseFs,availW);
   let lineCount=wrapped.split('\n').length;
-  let lineFactor=1;
-  if(lineCount>=5)lineFactor=0.68;
-  else if(lineCount===4)lineFactor=0.78;
-  else if(lineCount===3)lineFactor=0.88;
-  else if(lineCount===2)lineFactor=0.95;
-
-  const fs=Math.max(16,Math.round(baseFs*lineFactor));
-  if(fs!==baseFs){
+  // Preserve the full input font size for up to four lines.
+  // From the fifth line onward, reduce by only one pixel and never shrink further.
+  const fs=Math.max(16,baseFs-(lineCount>=5?1:0));
+  if(lineCount>=5){
     wrapped=wrapExprTokens(rawDisp,fs,availW);
     lineCount=wrapped.split('\n').length;
   }
@@ -1974,25 +2034,54 @@ function requestOrientation(mode){
   }catch(err){console.warn('Orientation API unavailable:',err)}
   return Promise.resolve(false);
 }
+let scientificPending=false;
+function showScientificRotateDialog(){
+  open('<div class="rotate-dialog">'+
+    '<div class="rotate-dialog-icon">↻</div>'+
+    '<h2>Rotate to landscape</h2>'+
+    '<p>Turn your phone sideways to open the Scientific Calculator. It will switch only after landscape orientation is detected.</p>'+
+    '<div class="f"><button id="cancelScientific">Cancel</button><button class="p" id="rotateScientific">Rotate now</button></div>'+
+    '</div>');
+  $('cancelScientific').onclick=()=>{scientificPending=false;close()};
+  $('rotateScientific').onclick=()=>{
+    $('rotateScientific').disabled=true;
+    $('rotateScientific').textContent='Waiting for landscape…';
+    requestOrientation('landscape').then(locked=>{
+      if(window.matchMedia('(orientation: landscape)').matches){
+        scientificPending=false;close();paintMode(true);toast('Scientific calculator');
+      }else if(!locked){
+        $('rotateScientific').disabled=false;
+        $('rotateScientific').textContent='Rotate now';
+        $('rotateScientific').classList.add('rotate-waiting');
+      }
+    });
+  };
+}
 function setScientificMode(on){
   if(on){
-    requestOrientation('landscape').then(locked=>{
-      paintMode(true);
-      if(!locked&&!window.matchMedia('(orientation: landscape)').matches){
-        toast('Scientific mode opened. Rotate device if landscape is not supported by Android.');
-      }else toast('Scientific calculator');
-    });
+    if(window.matchMedia('(orientation: landscape)').matches){
+      scientificPending=false;close();paintMode(true);toast('Scientific calculator');return;
+    }
+    scientificPending=true;
+    showScientificRotateDialog();
   }else{
+    scientificPending=false;
     requestOrientation('portrait').then(()=>{
-      paintMode(false);
-      toast('Standard calculator');
+      close();paintMode(false);toast('Standard calculator');
     });
   }
 }
 function syncModeForOrientation(){
-  // Follow real device orientation when the user rotates the device manually.
+  // Do not enter Scientific until landscape has actually been detected.
   const landscape=window.matchMedia('(orientation: landscape)').matches;
-  paintMode(landscape);
+  if(scientificPending&&landscape){
+    scientificPending=false;
+    close();
+    paintMode(true);
+    toast('Scientific calculator');
+    return;
+  }
+  if(!scientificPending)paintMode(landscape);
 }
 document.querySelectorAll('.bar [data-act]').forEach(b=>{
   const src={share:'share',settings:'gear',history:'hist'}[b.dataset.act];

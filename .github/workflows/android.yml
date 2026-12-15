@@ -27,8 +27,21 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      - name: Bundle Capacitor Haptics bridge and web app
+        run: |
+          mkdir -p www
+          npx esbuild haptics-bridge-entry.js --bundle --format=iife --target=es2017 --outfile=www/haptics-bridge.js
+          if [ -f "index.html" ]; then
+            cp index.html www/index.html
+          elif [ ! -f "www/index.html" ]; then
+            echo "ERROR: index.html or www/index.html is missing" >&2
+            exit 1
+          fi
+
       - name: Verify Capacitor Haptics plugin
-        run: npm ls @capacitor/haptics
+        run: |
+          npm ls @capacitor/haptics
+          test -s www/haptics-bridge.js
 
       - name: Bundle fonts for offline use
         run: |

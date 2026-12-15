@@ -1,10 +1,22 @@
 import { Haptics, ImpactStyle } from '@capacitor/haptics';
 
-// Expose a small, explicit bridge for the calculator's non-bundled HTML UI.
 window.HemanHaptics = {
-  impact: async (style = 'LIGHT') => {
-    const impactStyle = style === 'MEDIUM' ? ImpactStyle.Medium : ImpactStyle.Light;
-    return Haptics.impact({ style: impactStyle });
+  impact: async () => {
+    try {
+      await Haptics.impact({ style: ImpactStyle.Light });
+      return true;
+    } catch (error) {
+      console.error('Haptic error:', error);
+      return false;
+    }
   },
-  vibrate: async (duration = 35) => Haptics.vibrate({ duration: Math.max(10, Number(duration) || 35) })
+  vibrate: async () => {
+    try {
+      await Haptics.vibrate({ duration: 50 });
+      return true;
+    } catch (error) {
+      console.error('Vibration error:', error);
+      return false;
+    }
+  }
 };

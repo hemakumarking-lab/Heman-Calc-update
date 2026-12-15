@@ -558,7 +558,7 @@ input,select,.mode-pill,.tools-pill,.row b{
 <div id="toast"></div>
 <script src="./haptics-bridge.js"></script>
 <script>
-const APP_VER='2026-12-15.45-orientation-swipe-tour';
+const APP_VER='2026-12-15.46-scientific-swipe-settings';
 const KS=['(',')','^','C','7','8','9','/','=','4','5','6','*','⌫','1','2','3','-','AC','0','00','.','+','%'];
 function defLayout(){
   const P={'(':[0,0],')':[1,0],'^':[2,0],'*':[3,0],'%':[4,0],
@@ -570,7 +570,7 @@ function defLayout(){
   KS.forEach(k=>{const[c,r]=P[k];o[k]={c,r,w:1,h:k==='+'?2:1}});
   return o;
 }
-const DEF={layout:defLayout(),layoutRev:2,formula:'',sformula:'',brand:'Heman’s',zeroKey:'00',haptic:true,sound:true,pos:[3,5,18,40],neg:[3,5,18,40],prec:2,theme:'pista',cur:0,mode:{s:1,r:18}};
+const DEF={layout:defLayout(),layoutRev:2,formula:'',sformula:'',brand:'Heman’s',zeroKey:'00',haptic:true,sound:true,swipeNavigation:true,pos:[3,5,18,40],neg:[3,5,18,40],prec:2,theme:'pista',cur:0,mode:{s:1,r:18}};
 const CURS=['₹','$','€','£','—'];
 let S=load('gst:settings',DEF);
 S=Object.assign({},DEF,S);
@@ -588,6 +588,7 @@ let H=load('gst:history',[]);
   if(typeof S.sformula!=='string')S.sformula='';
   if(typeof S.brand!=='string')S.brand='Heman’s';
   if(typeof S.sound!=='boolean')S.sound=true;
+  if(typeof S.swipeNavigation!=='boolean')S.swipeNavigation=true;
   if(!['00','000'].includes(S.zeroKey))S.zeroKey='00';
   if(!Array.isArray(H))H=[];
   H=H.filter(e=>e&&typeof e.e==='string'&&isFinite(e.t)).slice(0,50);
@@ -1454,6 +1455,7 @@ function settings(){
     '<h3>Scientific F key formula</h3><input id="sfm_set" type="text" maxlength="80" placeholder="e.g. x^2 + 5 or sin(x)*100" value="'+(S.sformula||'').replace(/"/g,'&quot;')+'"><p style="margin:6px 0 0;font-size:13px;color:var(--ico)">Used by the F key in Scientific Calculator. Supports functions, powers and brackets.</p>'+    '<h3>Haptic vibration</h3><select id="hp"><option value="1" '+(S.haptic?'selected':'')+'>On</option><option value="0" '+(S.haptic?'':'selected')+'>Off</option></select>'+
     '<button class="pill" id="testHaptic" style="margin-top:8px">Test vibration</button>'+
     '<h3>Key sound</h3><select id="snd"><option value="1" '+(S.sound?'selected':'')+'>On</option><option value="0" '+(S.sound?'':'selected')+'>Off</option></select>'+
+    '<h3>Keypad swipe shortcuts</h3><select id="swipeNav"><option value="1" '+(S.swipeNavigation?'selected':'')+'>On</option><option value="0" '+(S.swipeNavigation?'':'selected')+'>Off</option></select><p style="margin:6px 0 0;font-size:13px;color:var(--ico)">Swipe down for History and swipe up for Other Calculators. Turn Off to disable both gestures.</p>'+
     '<h3>Help</h3><button class="pill" id="tr">Show feature tour</button>'+
     '<button class="pill" id="rd" style="margin-top:10px">Reset app data</button>'+
     '<div id="about-section" class="about-modal"><h3>About</h3><p style="margin:0 0 4px;font-size:13px;color:var(--ico)">Smart GST Calc — GST, scientific and voice calculator.</p><p style="margin:6px 0 0;font-size:12px;color:var(--ico)">Version: <span id="app-version">v1.0.0</span> ('+APP_VER+')</p></div>'+
@@ -1497,6 +1499,7 @@ function settings(){
   $('hp').onchange=async e=>{S.haptic=e.target.value==='1';save();if(S.haptic){const ok=await buzz(25);toast(ok?'Haptic command completed':'Haptics plugin unavailable. Rebuild the APK from the updated GitHub workflow.',3500)}};
   $('testHaptic').onclick=async()=>{if(!S.haptic){toast('Turn haptic vibration On first');return}const ok=await buzz(45);toast(ok?'Native haptic command completed. If no vibration is felt, check Android vibration settings.':'Native Haptics bridge is not loaded. Rebuild the APK using the updated GitHub workflow.',4000)};
   $('snd').onchange=e=>{S.sound=e.target.value==='1';save();if(S.sound)playTapSound()};
+  $('swipeNav').onchange=e=>{S.swipeNavigation=e.target.value==='1';save();toast('Keypad swipe shortcuts '+(S.swipeNavigation?'On':'Off'))};
   $('dn').onclick=()=>close();
   $('el').onclick=()=>{close();setTimeout(()=>{startEdit(null);toast('Tap a key, then move or resize it')},160)};
 }
@@ -2039,35 +2042,28 @@ function showScientificRotateDialog(){
   open('<div class="rotate-dialog">'+
     '<div class="rotate-dialog-icon">↻</div>'+
     '<h2>Rotate to landscape</h2>'+
-    '<p>Turn your phone sideways to open the Scientific Calculator. It will switch only after landscape orientation is detected.</p>'+
-    '<div class="f"><button id="cancelScientific">Cancel</button><button class="p" id="rotateScientific">Rotate now</button></div>'+
+    '<p>Turn your phone sideways to open the Scientific Calculator. It will switch automatically after landscape orientation is detected.</p>'+
+    '<div class="f"><button id="cancelScientific">Cancel</button></div>'+
     '</div>');
   $('cancelScientific').onclick=()=>{scientificPending=false;close()};
-  $('rotateScientific').onclick=()=>{
-    $('rotateScientific').disabled=true;
-    $('rotateScientific').textContent='Waiting for landscape…';
-    requestOrientation('landscape').then(locked=>{
-      if(window.matchMedia('(orientation: landscape)').matches){
-        scientificPending=false;close();paintMode(true);toast('Scientific calculator');
-      }else if(!locked){
-        $('rotateScientific').disabled=false;
-        $('rotateScientific').textContent='Rotate now';
-        $('rotateScientific').classList.add('rotate-waiting');
-      }
-    });
-  };
 }
 function setScientificMode(on){
   if(on){
     if(window.matchMedia('(orientation: landscape)').matches){
-      scientificPending=false;close();paintMode(true);toast('Scientific calculator');return;
+      scientificPending=false;
+      close();
+      paintMode(true);
+      toast('Scientific calculator');
+      return;
     }
     scientificPending=true;
     showScientificRotateDialog();
   }else{
     scientificPending=false;
+    close();
     requestOrientation('portrait').then(()=>{
-      close();paintMode(false);toast('Standard calculator');
+      paintMode(false);
+      toast('Standard calculator');
     });
   }
 }
@@ -2106,7 +2102,12 @@ function otherCalculators(){
     '<button class="tool-card" id="openSIP"><span class="tool-icon">↗</span><span class="tool-copy"><strong>SIP Calculator</strong><small>Estimate investment growth, maturity value and expected gains.</small></span><span class="tool-arrow">›</span></button>'+
     '<button class="tool-card" id="openINT"><span class="tool-icon">％</span><span class="tool-copy"><strong>Interest Calculator</strong><small>Calculate simple or compound interest and total maturity amount.</small></span><span class="tool-arrow">›</span></button>'+
     '</div><div class="f"><button id="closeTools">Close</button></div>');
-  $('openMode').onclick=()=>{close();setScientificMode(!inScientific)};
+  $('openMode').onclick=e=>{
+    if(e){e.preventDefault();e.stopPropagation()}
+    // Keep the current sheet alive; the rotate prompt replaces its content.
+    // Closing first can race the modal's history popstate and dismiss the next dialog.
+    setScientificMode(!inScientific);
+  };
   $('openEMI').onclick=()=>calculatorForm('emi');
   $('openSIP').onclick=()=>calculatorForm('sip');
   $('openINT').onclick=()=>calculatorForm('interest');
@@ -2163,7 +2164,7 @@ document.addEventListener('click',e=>{
     keypad.style.touchAction='none';
     keypad.style.overscrollBehavior='contain';
     keypad.addEventListener('touchstart',e=>{
-      if(!e.touches||e.touches.length!==1||$('ov').classList.contains('show')||$('tour').classList.contains('show')){tracking=false;return}
+      if(!S.swipeNavigation||!e.touches||e.touches.length!==1||$('ov').classList.contains('show')||$('tour').classList.contains('show')){tracking=false;return}
       tracking=true;moved=false;
       startX=e.touches[0].clientX;startY=e.touches[0].clientY;
     },{passive:true});
@@ -2181,7 +2182,7 @@ document.addEventListener('click',e=>{
       const dx=e.changedTouches[0].clientX-startX,dy=e.changedTouches[0].clientY-startY;
       tracking=false;
       keypad.classList.remove('gesture-swiping');
-      if(!moved||Math.abs(dy)<65||Math.abs(dy)<Math.abs(dx)*1.25)return;
+      if(!S.swipeNavigation||!moved||Math.abs(dy)<65||Math.abs(dy)<Math.abs(dx)*1.25)return;
       suppressKeyClickUntil=Date.now()+450;
       e.stopPropagation();
       if(dy>0){$('hist').click();toast('Calculation history')}

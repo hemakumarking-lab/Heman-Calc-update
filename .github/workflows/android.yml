@@ -27,6 +27,9 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      - name: Verify Capacitor Haptics plugin
+        run: npm ls @capacitor/haptics
+
       - name: Bundle fonts for offline use
         run: |
           mkdir -p www/fonts
@@ -121,6 +124,8 @@ jobs:
           if [ -n "$MANIFEST_FILE" ]; then
             grep -q "android.permission.RECORD_AUDIO" "$MANIFEST_FILE" || \
               sed -i 's#</manifest>#  <uses-permission android:name="android.permission.RECORD_AUDIO" />\n</manifest>#' "$MANIFEST_FILE"
+            grep -q "android.permission.VIBRATE" "$MANIFEST_FILE" || \
+              sed -i 's#</manifest>#  <uses-permission android:name="android.permission.VIBRATE" />\n</manifest>#' "$MANIFEST_FILE"
           fi
 
       - name: Inject app version into web files

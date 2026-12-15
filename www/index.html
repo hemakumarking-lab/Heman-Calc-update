@@ -42,6 +42,14 @@
  .bar button[data-act="mic"],.bar button[data-act="share"],.bar button[data-act="settings"],.bar button[data-act="history"]{width:25px}
 }
 
+
+.swipe-demo{display:flex;align-items:center;justify-content:space-around;gap:10px;min-height:210px;padding:10px}
+.swipe-phone{width:42%;max-width:190px;padding:12px;border-radius:20px;background:var(--panel);box-shadow:0 12px 28px rgba(0,0,0,.14)}
+.swipe-display{height:58px;display:flex;align-items:center;justify-content:flex-end;font:600 20px Outfit,Poppins,sans-serif;color:var(--fg);border-bottom:1px solid var(--line);margin-bottom:10px}
+.swipe-keys{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.swipe-keys i{font-style:normal;text-align:center;padding:8px 2px;border-radius:9px;background:var(--sheet);color:var(--blue);font-weight:600}
+.swipe-arrow{display:flex;flex-direction:column;align-items:center;gap:7px;font-size:30px;font-weight:700;color:var(--blue);text-align:center}
+.swipe-arrow b{font:700 9px Poppins,system-ui,sans-serif;letter-spacing:.08em;max-width:75px}
 </style>
 <style>
  :root{
@@ -50,7 +58,7 @@
   --blue:#196ec0;--accent:#0277bd;--org:#fdc65a;--orgfg:#fff;--ico:#6d7685;--sheet:#f8fafd;--sel:#d4e5f7;
   --bar1:#8fe7c1;--bar2:#b9f0d5;--bar3:#83d9b6;--barfg:#174b3a;--barsub:#236a50;
   --ease-out:cubic-bezier(0.22,1,0.36,1);--ease-spring:cubic-bezier(0.32,0.72,0,1);--ease-snappy:cubic-bezier(0.2,0.9,0.3,1);
-  --ui-scale:1;--disp-h:clamp(92px,20dvh,180px);--disp-fs:clamp(24px,calc(32px * var(--ui-scale)),38px);
+  --ui-scale:1;--disp-h:clamp(92px,20dvh,180px);--disp-fs:clamp(25px,calc(33px * var(--ui-scale)),39px);
   --row-h:clamp(21px,calc(25px * var(--ui-scale)),29px);--row-big-h:clamp(31px,calc(40px * var(--ui-scale)),46px);
   --row-tot-h:clamp(42px,calc(52px * var(--ui-scale)),60px);--keys-h:clamp(240px,39dvh,360px);--key-fs:clamp(23px,calc(31px * var(--ui-scale)),36px);
   box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
@@ -426,7 +434,7 @@ body:not(.scientific-mode) #sci{display:none}
  <div class="bar">
   <span class="bt"><b>Heman’s</b><i>CALCULATOR</i></span>
   <div class="bar-center-controls" role="group" aria-label="Calculator options">
-   <button class="mode-pill active" data-act="standard" aria-label="Standard calculator">STANDARD</button>
+   <button class="mode-pill active" data-act="standard" aria-label="Switch calculator mode">STANDARD</button>
    <button class="tools-pill" data-act="tools" aria-label="Other calculators"><span class="tools-mark">＋</span><span>OTHER</span></button>
   </div>
   <button data-act="mic" aria-label="Voice input"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
@@ -468,7 +476,7 @@ body:not(.scientific-mode) #sci{display:none}
  <div class="bar">
   <span class="bt"><b>Heman’s</b><i>CALCULATOR</i></span>
   <div class="bar-center-controls" role="group" aria-label="Calculator options">
-   <button class="mode-pill active" data-act="standard" aria-label="Standard calculator">STANDARD</button>
+   <button class="mode-pill active" data-act="standard" aria-label="Switch calculator mode">STANDARD</button>
    <button class="tools-pill" data-act="tools" aria-label="Other calculators"><span class="tools-mark">＋</span><span>OTHER</span></button>
   </div>
   <button data-act="share" aria-label="Copy result"></button>
@@ -482,7 +490,7 @@ body:not(.scientific-mode) #sci{display:none}
 <div id="toast"></div>
 <script src="./haptics-bridge.js"></script>
 <script>
-const APP_VER='2026-12-15.43-native-haptics';
+const APP_VER='2026-12-15.45-orientation-swipe-tour';
 const KS=['(',')','^','C','7','8','9','/','=','4','5','6','*','⌫','1','2','3','-','AC','0','00','.','+','%'];
 function defLayout(){
   const P={'(':[0,0],')':[1,0],'^':[2,0],'*':[3,0],'%':[4,0],
@@ -1379,12 +1387,12 @@ function settings(){
     '<h3>Theme</h3><select id="th">'+[['pista','Pista Gloss'],['sunset','Pro Sunset'],['cream','Cream Orange'],['navy','Deep Navy'],['aqua','Aqua Dark'],['auto','Match device'],['light','Light'],['dark','Dark']].map(([v,l])=>'<option value="'+v+'" '+(v===S.theme?'selected':'')+'>'+l+'</option>').join('')+'</select>'+
     '<h3>Calculator name</h3><input id="nm" type="text" maxlength="24" placeholder="Heman’s" value="'+(S.brand||'').replace(/"/g,'&quot;')+'">'+
     '<h3>Custom key C formula</h3><input id="fm" type="text" maxlength="60" placeholder="e.g. x*1.05+10" value="'+(S.formula||'').replace(/"/g,'&quot;')+'"><p style="margin:6px 0 0;font-size:13px;color:var(--ico)">x is the current amount. You can use + - * / ^ ( )</p>'+
-    '<h3>Haptic vibration</h3><select id="hp"><option value="1" '+(S.haptic?'selected':'')+'>On</option><option value="0" '+(S.haptic?'':'selected')+'>Off</option></select>'+
+    '<h3>Scientific F key formula</h3><input id="sfm_set" type="text" maxlength="80" placeholder="e.g. x^2 + 5 or sin(x)*100" value="'+(S.sformula||'').replace(/"/g,'&quot;')+'"><p style="margin:6px 0 0;font-size:13px;color:var(--ico)">Used by the F key in Scientific Calculator. Supports functions, powers and brackets.</p>'+    '<h3>Haptic vibration</h3><select id="hp"><option value="1" '+(S.haptic?'selected':'')+'>On</option><option value="0" '+(S.haptic?'':'selected')+'>Off</option></select>'+
     '<button class="pill" id="testHaptic" style="margin-top:8px">Test vibration</button>'+
     '<h3>Key sound</h3><select id="snd"><option value="1" '+(S.sound?'selected':'')+'>On</option><option value="0" '+(S.sound?'':'selected')+'>Off</option></select>'+
     '<h3>Help</h3><button class="pill" id="tr">Show feature tour</button>'+
     '<button class="pill" id="rd" style="margin-top:10px">Reset app data</button>'+
-    '<div id="about-section" class="about-modal"><h3>About</h3><p style="margin:0 0 4px;font-size:13px;color:var(--ico)">Smart GST Calc — GST and voice calculator.</p><p style="margin:6px 0 0;font-size:12px;color:var(--ico)">Version: <span id="app-version">v1.0.0</span> ('+APP_VER+')</p></div>'+
+    '<div id="about-section" class="about-modal"><h3>About</h3><p style="margin:0 0 4px;font-size:13px;color:var(--ico)">Smart GST Calc — GST, scientific and voice calculator.</p><p style="margin:6px 0 0;font-size:12px;color:var(--ico)">Version: <span id="app-version">v1.0.0</span> ('+APP_VER+')</p></div>'+
     '<h3>Zero key</h3><select id="zk">'+[['00','00'],['000','000']].map(([v,l])=>'<option value="'+v+'" '+(v===(S.zeroKey||'00')?'selected':'')+'>'+l+'</option>').join('')+'</select><p style="margin:6px 0 0;font-size:13px;color:var(--ico)">Long-press the zero key to switch between 00 and 000.</p>'+
     '<h3>Keypad</h3><button class="pill" id="el">Edit keypad layout</button>'+
     '<div class="f"><button id="rs">Restore defaults</button><button class="p" id="dn">Done</button></div>');
@@ -1409,6 +1417,12 @@ function settings(){
     if(!/^[0-9xX+\-*/^().\s]*$/.test(v)){toast('Use only numbers, x and + - * / ^ ( )');e.target.value=S.formula||'';return}
     if(v&&isNaN(ev(v.replace(/[xX]/g,'(1)')))){toast('Formula is not valid');e.target.value=S.formula||'';return}
     S.formula=v;save();toast('Formula saved');
+  };
+  $('sfm_set').onchange=e=>{
+    const v=e.target.value.trim();
+    if(!/^[0-9xX+\-*/^().,a-zA-Z\s]*$/.test(v)){toast('Invalid characters in scientific F formula');e.target.value=S.sformula||'';return}
+    if(v&&isNaN(sev(v.replace(/[xX]/g,'(1)')))){toast('Scientific F formula is not valid');e.target.value=S.sformula||'';return}
+    S.sformula=v;save();toast('Scientific F formula saved');
   };
   $('tr').onclick=()=>{close();setTimeout(tourOpen,140)};
   $('rd').onclick=()=>{
@@ -1933,29 +1947,60 @@ async function voice(){
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&vOn)voiceStop()});
 
 function setToolbarSelection(selection){
-  document.querySelectorAll('.bar .mode-pill,.bar .tools-pill').forEach(x=>x.classList.toggle('active',x.dataset.act===selection));
+  document.querySelectorAll('.bar .mode-pill,.bar .tools-pill').forEach(x=>x.classList.toggle('active',x.dataset.act===(selection==='scientific'?'standard':selection)));
+}
+function syncModeForOrientation(showToast=false){
+  const landscape=window.matchMedia('(orientation: landscape)').matches;
+  document.querySelectorAll('.bar .mode-pill').forEach(x=>{
+    x.textContent=landscape?'SCIENTIFIC':'STANDARD';
+    x.setAttribute('aria-label',landscape?'Scientific calculator active':'Standard calculator active');
+  });
+  document.body.classList.toggle('scientific-mode',landscape);
+  if(landscape){setToolbarSelection('scientific');srender()}
+  else{setToolbarSelection('standard');render()}
+  if(showToast)toast(landscape?'Scientific calculator':'Standard calculator');
 }
 setToolbarSelection('standard');
-  document.body.classList.remove('scientific-mode');
+document.body.classList.remove('scientific-mode');
 document.querySelectorAll('.bar [data-act]').forEach(b=>{
   const src={share:'share',settings:'gear',history:'hist'}[b.dataset.act];
   if(!src)return;
   b.innerHTML=$(src).innerHTML;
 });
 function setScientificMode(on){
-  document.body.classList.toggle('scientific-mode',!!on);
-  setToolbarSelection(on?'scientific':'standard');
-  if(on){srender();toast('Scientific calculator')}
-  else{render();toast('Standard calculator')}
+  if(!on){
+    try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock()}catch(e){}
+    document.body.classList.remove('scientific-mode');
+    document.querySelectorAll('.bar .mode-pill').forEach(x=>x.textContent='STANDARD');
+    setToolbarSelection('standard');render();toast('Standard calculator');return;
+  }
+  const activate=()=>{
+    document.body.classList.add('scientific-mode');
+    document.querySelectorAll('.bar .mode-pill').forEach(x=>x.textContent='SCIENTIFIC');
+    setToolbarSelection('scientific');srender();toast('Scientific calculator');
+  };
+  activate();
+  try{
+    if(screen.orientation&&screen.orientation.lock){
+      screen.orientation.lock('landscape').then(()=>activate()).catch(()=>toast('Rotate your phone to landscape for Scientific mode'));
+    }else{
+      toast('Rotate your phone to landscape for Scientific mode');
+    }
+  }catch(e){toast('Rotate your phone to landscape for Scientific mode')}
 }
+window.addEventListener('orientationchange',()=>setTimeout(()=>syncModeForOrientation(true),180));
+window.addEventListener('resize',()=>{clearTimeout(window.__modeResize);window.__modeResize=setTimeout(()=>syncModeForOrientation(false),140)});
+syncModeForOrientation(false);
 function otherCalculators(){
   setToolbarSelection('tools');
   open('<div class="tools-head"><div class="tools-eyebrow">HEMAN’S FINANCIAL SUITE</div><h2>Choose a calculator</h2><p class="tools-intro">Smart tools for everyday money decisions. Select a calculator to get started.</p></div>'+
     '<div class="tool-list">'+
+    '<button class="tool-card" id="openScientific"><span class="tool-icon">ƒx</span><span class="tool-copy"><strong>Scientific Calculator</strong><small>Trigonometry, logarithms, powers, roots, brackets, memory, Ans and custom F formula.</small></span><span class="tool-arrow">›</span></button>'+
     '<button class="tool-card" id="openEMI"><span class="tool-icon">₹</span><span class="tool-copy"><strong>EMI Calculator</strong><small>Plan loan repayments, monthly instalments and total interest.</small></span><span class="tool-arrow">›</span></button>'+
     '<button class="tool-card" id="openSIP"><span class="tool-icon">↗</span><span class="tool-copy"><strong>SIP Calculator</strong><small>Estimate investment growth, maturity value and expected gains.</small></span><span class="tool-arrow">›</span></button>'+
     '<button class="tool-card" id="openINT"><span class="tool-icon">％</span><span class="tool-copy"><strong>Interest Calculator</strong><small>Calculate simple or compound interest and total maturity amount.</small></span><span class="tool-arrow">›</span></button>'+
     '</div><div class="f"><button id="closeTools">Close</button></div>');
+  $('openScientific').onclick=()=>{close();setScientificMode(true)};
   $('openEMI').onclick=()=>calculatorForm('emi');
   $('openSIP').onclick=()=>calculatorForm('sip');
   $('openINT').onclick=()=>calculatorForm('interest');
@@ -1996,7 +2041,7 @@ document.addEventListener('click',e=>{
   buzz(10);
   const a=b.dataset.act,land=matchMedia('(orientation:landscape) and (max-height:600px)').matches;
   if(a==='settings')settings();
-  else if(a==='standard'){document.body.classList.remove('scientific-mode');render();setToolbarSelection('standard');}
+  else if(a==='standard'){if(window.matchMedia('(orientation: landscape)').matches){setScientificMode(true)}else{setScientificMode(false)}}
   else if(a==='tools')otherCalculators();
   else if(a==='share'){if(land)copyT($('sr').textContent.trim(),'Result copied');else $('share').click()}
   else if(a==='history')$('hist').click();
@@ -2005,20 +2050,25 @@ document.addEventListener('click',e=>{
 
 
 (function(){
-  let startX=0,startY=0,eligible=false;
-  const root=$('app');
-  root.addEventListener('touchstart',e=>{
-    if(!e.touches||!e.touches.length||$('ov').classList.contains('show'))return;
-    const t=e.target;
-    eligible=!t.closest('textarea,input,select,.sheet');
-    startX=e.touches[0].clientX;startY=e.touches[0].clientY;
-  },{passive:true});
-  root.addEventListener('touchend',e=>{
-    if(!eligible||!e.changedTouches||!e.changedTouches.length)return;
-    const dx=e.changedTouches[0].clientX-startX,dy=e.changedTouches[0].clientY-startY;
-    eligible=false;
-    if(startY<150&&dy>75&&dy>Math.abs(dx)*1.35){e.preventDefault();$('hist').click()}
-  },{passive:false});
+  function attachSwipeNavigation(root){
+    let startX=0,startY=0,eligible=false;
+    root.addEventListener('touchstart',e=>{
+      if(!e.touches||!e.touches.length||$('ov').classList.contains('show')||$('tour').classList.contains('show')){eligible=false;return}
+      const t=e.target;
+      if(t.closest('button,input,select,.sheet,[contenteditable="true"]')){eligible=false;return}
+      eligible=true;startX=e.touches[0].clientX;startY=e.touches[0].clientY;
+    },{passive:true});
+    root.addEventListener('touchend',e=>{
+      if(!eligible||!e.changedTouches||!e.changedTouches.length)return;
+      const dx=e.changedTouches[0].clientX-startX,dy=e.changedTouches[0].clientY-startY;
+      eligible=false;
+      if(Math.abs(dy)<70||Math.abs(dy)<Math.abs(dx)*1.25)return;
+      if(dy>0){$('hist').click();toast('Calculation history')}
+      else{otherCalculators()}
+    },{passive:true});
+  }
+  attachSwipeNavigation($('app'));
+  attachSwipeNavigation($('sci'));
 })();
 
 /* Physical keyboard support */
@@ -2035,6 +2085,7 @@ document.addEventListener('keydown',e=>{
   else if(k==='Escape'){e.preventDefault();land?sp('AC'):press('AC')}
 });
 
+
 /* Feature tour */
 const TOUR=[
   ['Smart GST Calc','Fast GST and voice input, all in one app. Take a short tour.',0,['GST','Scientific','Voice','Custom keys']],
@@ -2042,7 +2093,8 @@ const TOUR=[
   ['Your own formula key','The green C key runs your formula. Long press C to set it, then tap C to apply it to any amount.',2,['Your formula','Long press C','One tap']],
   ['Talk to it','Tap the mic and say, 720 plus 18 percent GST. The result builds live as you speak.',3,['Live caption','Hands free','Indian English']],
   ['Make it yours','Set your own name at the top, pick light, dark or system theme, and move or resize any key.',4,['Your name','Light or dark','Move keys','Haptics']],
-  ['Scientific mode','Turn your phone sideways for sin, cos, log, powers, brackets, custom F formula and more.',5,['sin cos tan','Custom F key','^ and ( )','Memory & Ans']]
+  ['Scientific mode','Rotate your phone to landscape and the calculator switches to Scientific automatically. Choose Scientific from Other to request landscape. Rotate back to portrait for Standard.',5,['Auto landscape','sin cos tan','log, ln & roots','Memory & Ans']],
+  ['Swipe shortcuts','Swipe down anywhere in the calculator display area to open calculation history. Swipe up to open Other calculators, including Scientific, EMI, SIP and Interest.',6,['Swipe down: History','Swipe up: Other','Quick access','No extra buttons']]
 ];
 let tourI=0,tourRes=null,tourP=Promise.resolve(),dTok=0;
 function dRun(steps,total,tok){
@@ -2078,6 +2130,9 @@ const DM=[
     let k='';
     for(let i=0;i<12;i++)k+='<i class="sk" style="left:'+(8+(i*37)%84)+'%;top:'+(10+(i*53)%78)+'%;animation-delay:'+((i%6)*0.4)+'s"></i>';
     s.innerHTML=k+'<div class="ph"><span class="g1">GST</span><span class="g2">sin cos tan<br>( ) ^ F !</span></div>';
+  },
+  s=>{
+    s.innerHTML='<div class="mm swipe-demo"><div class="swipe-arrow down">↓ <b>HISTORY</b></div><div class="swipe-phone"><div class="swipe-display">123 + 456</div><div class="swipe-keys"><i>7</i><i>8</i><i>9</i><i>4</i><i>5</i><i>6</i><i>1</i><i>2</i><i>3</i></div></div><div class="swipe-arrow up">↑ <b>OTHER CALCULATORS</b></div></div>';
   }
 ];
 
@@ -2093,7 +2148,7 @@ function tourDraw(dir){
 let _tourPushed=false;
 function tourClose(fromPop){
   dTok++;$('tour').classList.remove('show');
-  try{localStorage.setItem('gst:tour3','1')}catch(e){}
+  try{localStorage.setItem('gst:tour4','1')}catch(e){}
   if(_tourPushed){
     _tourPushed=false;
     if(!fromPop){
@@ -2129,7 +2184,7 @@ window.addEventListener('popstate',()=>{
 
 (function(){
   let seen='';
-  try{seen=localStorage.getItem('gst:tour3')}catch(e){}
+  try{seen=localStorage.getItem('gst:tour4')}catch(e){}
   if(!seen){try{tourOpen()}catch(e){console.error(e)}}
 })();
 
